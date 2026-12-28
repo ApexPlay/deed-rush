@@ -1,104 +1,108 @@
-# Midnight Barter: design (revision 2)
+# Deed Rush: design (revision 3)
 
-An original quick card game for 2 to 5 players. You are rival traders at a city's night market. Collect goods in coloured sets, bill the others for what you stock, pinch, swap and haul goods away, and complete 3 sets first. A game takes 10 to 15 minutes.
+An original quick card game for 2 to 5 players. You are rival dealers in a night city, trading the deeds of its craft districts. Collect deeds in coloured sets, charge rent, foreclose, swap and take over, and complete 3 districts first.
 
-It uses the familiar rhythm of set-collection card games (draw 2, play up to 3, hold 7, complete 3 sets), so anyone who knows the type can sit down and play. It is its own game: name, theme, sets, deck, numbers, card names, text, palette and art are ours. Never use names, wording, colours, layouts or art from any published card or board game, in the game, the code or the comments. The theme is goods on market stalls: no land, buildings or street names.
+It uses the familiar rhythm of set-collection card games (draw 2, play up to 3, hold 7, complete 3 sets). It is its own game: districts, colours, deck, card counts, rent numbers, card text and art are ours. Never use names, wording, deck tables, colours, layouts or art from any published card or board game, in the game, the code or the comments.
 
-**Our own touches:** a bill works with any of your sets; the Lamp Levy grows with how widely a rival trades; Called-In Debt hits leaders harder; a Strongbox saves a set once.
+`GAME` in `js/cards.js` holds the title and storage prefix. No other code, page or art may spell out either. The folder stays `cloudjar`.
 
-**The title is provisional.** `GAME` in `js/cards.js` holds the title and storage prefix. No other code, page or art may spell out either. The folder stays `cloudjar`.
-
-**Changed from revision 1:** see section 11.
+Section 11 lists the changes from revision 2. Section 12 lists the edge cases settled here.
 
 ## 1. Words
 
-| Word | Meaning |
-|---|---|
-| Glint (◆) | Unit of money |
-| Purse | Your face-up money. Purse cards never return to your hand |
-| Set | Your goods of one colour. One set per colour per player |
-| Complete | A set holding at least its full size, with at least one card that is not a Joker |
-| Loose | In a set that is not complete |
-| Play | Using a card from your hand: up to 3 per turn |
-| Trick | An effect card |
+| Shown to players | In code | Meaning |
+|---|---|---|
+| ◆ | value | Unit of money ("5◆") |
+| Bank | purse | Your face-up money. Bank cards never return to your hand |
+| Set | shelf | Your deeds of one district. One set per district per player |
+| Complete | complete | A set holding at least its full size, with at least one card that is not an Open Deed |
+| Loose | | In a set that is not complete |
+| Play | plays | Using a card from your hand: up to 3 per turn |
+| Action card | trick | An effect card, rent cards included |
 
 ## 2. Deck: 112 cards
 
-Card ids are fixed integers 0 to 111 in exactly the order below.
+Card ids are fixed integers 0 to 111 in exactly the order below. `newGame` runs `audit` and throws if the deck is wrong.
 
-**Goods, 32 (0-31)**
+**Deeds, type `good`, 32 (0-31)**
 
-| Key | Name | Full size | Bill by cards held | Value | Copies | Ids |
+| Key | District | Full size | Rent by cards held | Value | Copies | Ids |
 |---|---|---|---|---|---|---|
-| maps | Maps | 2 | 1, 3 | 1 | 3 | 0-2 |
-| tea | Tea | 3 | 1, 2, 4 | 1 | 4 | 3-6 |
-| spice | Spice | 3 | 1, 3, 5 | 2 | 4 | 7-10 |
-| silk | Silk | 3 | 2, 3, 6 | 3 | 4 | 11-14 |
-| books | Books | 4 | 1, 2, 4, 7 | 2 | 5 | 15-19 |
-| lamps | Lamps | 3 | 2, 4, 7 | 3 | 4 | 20-23 |
-| clocks | Clocks | 4 | 2, 4, 6, 9 | 4 | 5 | 24-28 |
-| gems | Gems | 2 | 4, 8 | 5 | 3 | 29-31 |
+| maps | Compass Court | 2 | 1, 3 | 1 | 3 | 0-2 |
+| tea | Teapot Wharf | 3 | 1, 2, 4 | 1 | 4 | 3-6 |
+| spice | Saffron Steps | 3 | 1, 3, 5 | 2 | 4 | 7-10 |
+| silk | Ribbon Row | 3 | 2, 3, 6 | 3 | 4 | 11-14 |
+| books | Inkwell Lane | 4 | 1, 2, 4, 7 | 2 | 5 | 15-19 |
+| lamps | Lantern Hill | 3 | 2, 4, 7 | 3 | 4 | 20-23 |
+| clocks | Cogwheel Yard | 4 | 2, 4, 6, 9 | 4 | 5 | 24-28 |
+| gems | Facet Heights | 2 | 4, 8 | 5 | 3 | 29-31 |
 
-**Mixed Crates, 8 (32-39).** Count as either of two colours. maps/tea x1, value 1 (32); tea/spice x2, value 2 (33-34); silk/lamps x2, value 3 (35-36); books/clocks x2, value 4 (37-38); lamps/gems x1, value 4 (39).
+**Split Deeds, type `mixed`, 8 (32-39).** Count as either of two districts. maps/tea x1, value 1 (32); tea/spice x2, value 2 (33-34); silk/lamps x2, value 3 (35-36); books/clocks x2, value 4 (37-38); lamps/gems x1, value 4 (39).
 
-**Jokers, 3 (40-42): "Mystery Crate".** Any colour. Value 0: cannot go in a purse or be used to pay.
+**Open Deeds, type `joker`, 3 (40-42).** Any district. Value 0: cannot be banked or used to pay.
 
 **Coins, 25 (43-67).** 1◆ x8 (43-50), 2◆ x6 (51-56), 3◆ x5 (57-61), 4◆ x3 (62-64), 5◆ x2 (65-66), 8◆ x1 (67).
 
-**Tricks, 44 (68-111)**
+**Action cards, type `trick`, 44 (68-111)**
 
 | Key | Name | Value | Copies | Ids | Card text |
 |---|---|---|---|---|---|
-| pinch | Light Fingers | 3 | 4 | 68-71 | Slip one loose card out of a rival's stall and into yours. |
-| swap | Fair Exchange | 2 | 4 | 72-75 | Trade one of your loose cards for one of a rival's. |
-| haul | Midnight Haul | 5 | 2 | 76-77 | Cart away a rival's complete set. |
-| block | Night Watch | 3 | 5 | 78-82 | Caught in the act! Stop a trick aimed at you. |
-| bill | Personal Bill | 1 | 8 | 83-90 | Choose one of your sets and one rival. They pay its bill. |
-| billall | Bills All Round | 1 | 4 | 91-94 | Choose one of your sets. Every rival pays its bill. |
-| double | Rush Hour | 1 | 3 | 95-97 | Add to a bill: it costs twice as much. |
-| levy | Lamp Levy | 2 | 3 | 98-100 | Each rival pays 1◆ per colour on their stall, up to 4◆. |
-| debt | Called-In Debt | 3 | 3 | 101-103 | One rival pays 3◆, or 6◆ if they have a complete set. |
-| restock | Fresh Delivery | 1 | 5 | 104-108 | Draw 3 cards. |
-| box | Strongbox | 3 | 3 | 109-111 | Fix to your complete set: +3◆ on its bill, and it survives one Midnight Haul. |
+| pinch | Foreclosure | 3 | 4 | 68-71 | Claim one loose deed from a rival. |
+| swap | Asset Swap | 2 | 4 | 72-75 | Trade one of your loose deeds for one of a rival's. |
+| haul | Hostile Takeover | 5 | 2 | 76-77 | Take over a rival's complete set. |
+| block | Veto! | 3 | 5 | 78-82 | Not on my watch. Stop an action aimed at you. |
+| bill | Rent Notice | 1 | 8 | 83-90 | Choose one of your sets and one rival. They pay its rent. |
+| billall | Citywide Rent | 1 | 4 | 91-94 | Choose one of your sets. Every rival pays its rent. |
+| double | Double Rent | 1 | 3 | 95-97 | Add to a rent card: the rent is doubled. |
+| levy | Windfall | 2 | 3 | 98-100 | Each rival pays 1◆ per district they hold, up to 4◆. |
+| debt | Debt Claim | 3 | 3 | 101-103 | One rival pays 3◆, or 6◆ if they have a complete set. |
+| restock | Fresh Listings | 1 | 3 | 104-106 | Draw 3 cards. |
+| boost | Market Boost | 3 | 3 | 107-109 | Fix to your complete set: +2◆ rent. |
+| luxury | Luxury Upgrade | 4 | 2 | 110-111 | Fix over a Market Boost: +3◆ rent, and it absorbs one Hostile Takeover. |
 
 ## 3. Rules
 
-**Setup.** Shuffle, deal 5 each. The seed picks who starts; play goes in seat order. **Goal:** 3 complete sets, for any number of players.
+**Setup.** Shuffle, deal 5 each. The seed picks who starts; play goes in seat order. **Goal:** 3 complete sets, always of different districts since a player has one set per district.
 
 **Your turn**
 1. **Draw 2**, or 5 if your hand is empty.
 2. **Play up to 3 cards**, in any order. Each counts as one play:
-   - lay a goods card on your stall;
-   - put a coin or trick in your purse at its value;
-   - use a trick.
-   Moving your own Mixed Crates and Jokers between legal sets is free, in this step only. You may play none.
-3. **End.** With more than 7 cards in hand, discard down to 7.
+   - lay a deed in your area;
+   - bank a coin or action card at its value;
+   - use an action card.
+   Moving your own Split and Open Deeds between legal sets is free, in this step only, even at 0 plays left. You may play none.
+3. **End.** With more than 7 cards in hand, discard down to exactly 7.
 
-**Sets and wild cards**
-- Extra cards may go on a full set. The bill stops at its last number, and all its cards count as part of the complete set.
-- Jokers alone never complete a set and have no bill.
-- A received wild card goes to the legal colour where its new owner has most cards and is not already full, otherwise the first legal colour in table order. They can move it on their turn. With Light Fingers and Fair Exchange, the player using it chooses where their new card goes.
-- One Strongbox per set. It cannot be used to pay, taken or moved. If the set stops being complete for any reason, its Strongbox is discarded.
+**Sets and wild deeds**
+- Extra cards may go on a full set. Rent stops at its last number, and all its cards count as part of the complete set.
+- Open Deeds alone never complete a set and earn no rent. The UI shows "Needs a deed" on such a set.
+- Whoever receives a wild deed chooses its district. With Foreclosure and Asset Swap the player using the card names it in the action (`as`). A swap target, or anyone paid with wild deeds, gets a short `place` step for each. Until they choose, it sits in its default set: the legal district where they have most cards and which is not full, else the first legal one in table order.
+- A set taken by Hostile Takeover keeps its district; its wilds do not get a `place` step, but may be moved on the new owner's turn.
 
-**Paying**
-- Pay from purse and stall, complete sets included, never from hand. The payer chooses.
+**Upgrades**
+- One Market Boost and one Luxury Upgrade at most per set, Boost first. Both work on every district.
+- They cannot be foreclosed, swapped or moved. They can be used to pay, at their value, and go to the receiver's bank.
+- If a set stops being complete for any reason, its remaining upgrades are discarded at once. If a Boost is paid away, the Luxury over it is discarded too.
+
+**Paying** (rent, Debt Claim, Windfall)
+- Pay from bank and table, complete sets included, never from hand. The payer chooses.
 - No change is given. A payment may exceed the debt, but may not include a card that could be left out with the debt still covered.
-- If everything you can pay with is worth no more than the debt, all of it goes. With nothing to pay with, you pay nothing and are not asked.
-- Coins and tricks go to the receiver's purse, goods to their stall.
-- A bill is fixed when played: number for the cards held, plus 3 for a Strongbox, then doubled by Rush Hour. Later changes to the set do not alter it.
+- If everything you can pay with is worth no more than the debt, all of it goes ("Pay all"). With nothing to pay with, you pay nothing and are not asked for cards; you can still Veto.
+- Coins, action cards and upgrades go to the receiver's bank, deeds to their property area.
+- Rent is fixed when played: number for the cards held, plus 2 for a Boost, plus 3 for a Luxury, then doubled once per Double Rent. Later changes to the set do not alter it.
+- Double Rent costs a play of its own and only works with a rent card. Two may be stacked: 4 times the rent for all 3 plays.
 
-**Tricks aimed at players**
-- Each target may answer with a Night Watch from hand. It never counts as a play.
-- The attacker may cancel it with a Night Watch of their own, and so on. An even number: the trick works. Odd: it does nothing to that target.
-- Everything used is discarded, and the play stays spent.
-- Bills All Round and Lamp Levy settle one target at a time in seat order from the attacker's left. A Night Watch protects only its holder.
-- Midnight Haul moves every card of the set to the attacker's set of that colour. If the set has a Strongbox and the haul is not blocked, the Strongbox is discarded and the set stays.
-- Fresh Delivery and Strongbox cannot be blocked.
-- One Rush Hour at most per bill. It uses a play of its own, so a doubled bill needs 2 plays left.
-- Rush Hour and Night Watch have no use alone except as money.
-- A trick with no legal target or effect cannot be used (it can still go in a purse). Lamp Levy needs a rival with goods; a rival owing 0 is skipped.
+**Responses**
+- Every target of an action gets an `answer` step: play a Veto! from hand, or accept (when money is owed, paying is accepting). A Veto never counts as a play.
+- The attacker may cancel it with a Veto of their own, and so on without limit. An even number: the action works. Odd: it does nothing to that target.
+- Everything used is discarded, and the plays stay spent.
+- Citywide Rent and Windfall settle one target at a time, completely, in seat order from the attacker's left. A Veto protects only its holder.
+- Hostile Takeover moves every card and upgrade of the set to the attacker's set of that district. If the attacker already has upgrades there, duplicates are discarded. If the set has a Luxury Upgrade and the takeover is not stopped, only that Luxury is discarded and the set stays.
+- Fresh Listings, Market Boost and Luxury Upgrade target nobody and cannot be stopped.
+- Double Rent and Veto! have no use alone except as money.
+- An action card with no legal target or effect cannot be used (it can still be banked). A rival owing 0 is skipped.
 
-**Winning.** Checked after every completed action or target. If two players qualify together, the player whose turn it is wins, then seat order from them. You can win on someone else's turn.
+**Winning.** Checked after each completed play, move, or settled target, once any `place` steps are done. The game ends at once, with later targets left unsettled. If two players qualify together, the player whose turn it is wins, then seat order from them. You can win on someone else's turn, when their action or payment completes your set.
 
 **Empty deck.** Shuffle the discard pile into a new deck. If both are empty, draw what there is. If a whole round passes with no card drawn or played, the game ends: most complete sets wins, then highest value on the table, then the earliest seat after the last player.
 
@@ -107,26 +111,31 @@ Card ids are fixed integers 0 to 111 in exactly the order below.
 ```js
 SetKey  = 'maps'|'tea'|'spice'|'silk'|'books'|'lamps'|'clocks'|'gems'
 Card    = { id, type:'good'|'mixed'|'joker'|'coin'|'trick', key, name, text, value, sets:SetKey[] }
-          // key: set key for goods, 'mixed', 'joker', 'coin', or the trick key. sets: [] for coins and tricks
-Shelf   = { cards:int[], box:int|null }             // all eight set keys always present on every player
-Seat    = { name:string, kind:'human'|'bot', level:'easy'|'normal'|'sharp'|null }
+          // key: set key for good, 'mixed', 'joker', 'coin', or the trick key. sets: [] for coin and trick
+Shelf   = { cards:int[], boost:int|null, luxury:int|null }   // all eight set keys always present on every player
+Seat    = { name:string, kind:'human'|'bot', level:'normal'|'tough'|null }
 
-State   = { v:2, seq, rng, seats:Seat[], hands:int[][], purses:int[][], shelves:Record<SetKey,Shelf>[],
+State   = { v:3, seq, rng, seats:Seat[], hands:int[][], purses:int[][], shelves:Record<SetKey,Shelf>[],
             deck:int[], discard:int[], turn, phase, plays, goal, idle,
-            pending:Pending|null, winner:int|null }  // plays: plays left this turn, 3 to 0
-phase   = 'draw'|'play'|'answer'|'discard'|'over'
+            pending:Pending|null, placing:{seat,card}[], winner:int|null }  // plays: left this turn, 3 to 0
+phase   = 'draw'|'play'|'answer'|'place'|'discard'|'over'
+          // 'answer' is the awaiting-response phase
 Pending = { key, card, by, target, actor, blocks:int, due:int|null, queue:int[],
-            take:int|null, give:int|null, set:SetKey|null, as:SetKey|null, double:int|null }
-          // actor: the seat that must decide now. due: glints owed, null when nothing is owed
-          // queue: targets still to settle after this one
+            take:int|null, give:int|null, set:SetKey|null, as:SetKey|null, double:int[] }
+          // actor: the seat that must decide now: the target after an even number of blocks, else the attacker
+          // due: what this target owes, null when the action is not about money. queue: targets still to settle
+          // double: ids of the Double Rents used, 0 to 2. pending stays set during 'place'
 
-View    = { v:2, seq, you, seats, hand:int[], handCounts:int[], purses, shelves, deckCount,
-            discardCount, discardTop:int|null, turn, phase, plays, goal, pending, winner,
+View    = { v:3, seq, you, seats, hand:int[], handCounts:int[], purses, shelves, deckCount, discard:int[],
+            turn, phase, plays, goal, pending, placing, winner,
             complete:int[], deadline:int|null, auto:boolean[] }
-          // the only thing UI, AI and guests see. No deck, rng or other hands
+          // the only thing UI, AI and guests see. No deck, rng or other hands. discard is public, last is on top
+          // you is -1 and hand is [] for a view that belongs to nobody (hand-over screen)
 ```
 
-`seq` rises by 1 with every accepted action. `deadline` is milliseconds left when sent, or null. `auto[seat]` means the computer is playing that seat for now. The turn does not end by itself at 0 plays: the player may still move wild cards, then `end`.
+`seq` rises by 1 with every accepted action. `complete[seat]` is the number of complete sets. `deadline` is milliseconds left when sent, or null. `auto[seat]` means the computer is playing that seat for now. The turn does not end by itself at 0 plays.
+
+**Who decides (`whoActs`):** draw, play, discard: `turn`. answer: `pending.actor`. place: `placing[0].seat`. over: null.
 
 **Actions** (`t` plus fields; the seat is passed separately)
 
@@ -135,21 +144,27 @@ View    = { v:2, seq, you, seats, hand:int[], handCounts:int[], purses, shelves,
 {t:'good', card, as}           {t:'purse', card}          {t:'move', card, as}      {t:'end'}
 {t:'trick', card, target?, take?, give?, as?, set?, double?}
    // pinch: target,take,as · swap: target,take,give,as · haul: target,set · bill: target,set,double
-   // billall: set,double · debt: target · box: set · levy, restock: nothing
-   // double: the id of a Rush Hour in hand, or left out
-{t:'accept'}                   // let the trick through, or let a Night Watch against you stand. Not legal when you owe
+   // billall: set,double · debt: target · boost, luxury: set · levy, restock: nothing
+   // double: int[] of 0 to 2 Double Rent ids in hand; left out means []. Costs 1 + double.length plays
+{t:'accept'}                   // let the action through, or let a Veto against you stand.
+                               // As target of a debt: legal only with nothing to pay with
 {t:'block', card}              {t:'pay', cards:int[]}     {t:'discard', cards:int[]}
+{t:'place', card, as}          // card must be placing[0].card; as may be where it already is
 ```
+
+**Flow of an aimed action:** `trick` → phase `answer`, actor = target → `block` hands the decision to the other side, `accept` or `pay` settles this target → `place` steps if any → win check → next target in `queue`, or back to phase `play`. After `end`, phase `discard` if over 7 cards, then the next turn's `draw`.
 
 **Events**, in the order they happened, for animation, sound and the log:
 
 ```js
 {e:'start', first}  {e:'turn', seat}  {e:'draw', seat, n, cards:int[]|null}   // cards null for other seats
-{e:'good', seat, card, as}  {e:'purse', seat, card}  {e:'move', seat, card, as}
-{e:'trick', seat, card, key, target:int|null, set, double}  {e:'block', seat, card}
-{e:'stopped', target}                               // the trick was stopped for this target
-{e:'pay', from, to, cards, due}  {e:'take', from, to, card, as}  {e:'swap', a, b, cardA, cardB}
-{e:'haul', from, to, set}  {e:'boxbreak', seat, set}
+{e:'good', seat, card, as}  {e:'purse', seat, card}  {e:'move', seat, card, as}   // move also for place, if it moved
+{e:'trick', seat, card, key, target:int|null, set, double:int[]}  {e:'block', seat, card}
+{e:'stopped', target}                               // the action was stopped for this target
+{e:'pay', from, to, cards, due}                     // cards [] when they had nothing
+{e:'take', from, to, card, as}  {e:'swap', a, b, cardA, cardB}
+{e:'haul', from, to, set}  {e:'upgrade', seat, set, card}
+{e:'upgradelost', seat, set, cards}                 // discarded: set broken, takeover absorbed, or duplicate
 {e:'complete', seat, set}  {e:'broken', seat, set}  {e:'discard', seat, cards}
 {e:'shuffle'}  {e:'win', seat, reason:'sets'|'stuck'}
 ```
@@ -158,19 +173,19 @@ View    = { v:2, seq, you, seats, hand:int[], handCounts:int[], purses, shelves,
 
 The AI gets only a `View`, so it cannot cheat. It scores each entry of `legalActions(view)` and takes the best.
 
-- **Priority in play:** win now; complete a set; Midnight Haul the leader; Light Fingers or Fair Exchange for a card it needs, or one that stops a rival one card from winning; best expected bill (capped by what the target can pay), adding Rush Hour when the target can cover it; Fresh Delivery early in the turn; advance the closest set; build a purse to about 6◆; Strongbox on the dearest complete set; end.
+- **Priority in play:** win now; complete a set, moving wilds if that does it; Hostile Takeover on the leader; Foreclosure or Asset Swap for a card it needs, or one that stops a rival one card from winning; best expected rent (capped by what the target can pay), moving wilds first if it raises the rent and adding Double Rents when the target can cover them; Fresh Listings early in the turn; advance the closest set; build a bank to about 6◆; Market Boost, then Luxury Upgrade, on the dearest complete set; end.
 - **Target:** most complete sets, then richest, then random.
-- **Paying:** least harm. Purse first with the smallest overpay, then surplus cards, then cards from the least complete sets. Break a complete set last.
-- **Night Watch:** always against Midnight Haul or anything that would lose a complete set or let the attacker win; against debts of 5◆ or more, or Light Fingers on a set one short; otherwise save it. Keep one in hand, never put the last in the purse.
+- **Paying:** least harm. Bank first with the smallest overpay, then surplus cards, then cards from the least complete sets. Break a complete set last.
+- **Placing a received wild:** the set it completes, else the closest set.
+- **Veto!:** always against Hostile Takeover or anything that would lose a complete set or let the attacker win; against debts of 5◆ or more, or Foreclosure on a set one short; otherwise save it. Keep one in hand, never bank the last.
 - **Discard:** lowest use first.
 
 | Level | Behaviour |
 |---|---|
-| easy | 35% of choices are a random legal action (never a pointless `end` with a completing card in hand); blocks only Midnight Haul; ignores what rivals are close to |
-| normal | As above, with a little score noise |
-| sharp | No noise; tries sequences of up to 3 plays over its own cards; counts Night Watch cards already seen |
+| normal | As above, with a little score noise; looks one play ahead |
+| tough | No noise; tries sequences of up to 3 plays over its own cards; counts Veto! cards already in the discard pile |
 
-One choice must take under 50 ms. Bots wait 700 to 1300 ms per step (250 ms on Fast).
+One choice must take under 50 ms. Bots wait 600 to 900 ms per step (250 ms on Fast).
 
 ## 6. Online play
 
@@ -192,7 +207,7 @@ One choice must take under 50 ms. Bots wait 700 to 1300 ms per step (250 ms on F
 
 The host maps a link to a seat by key and ignores any seat named in a message. `act` with an old `seq` is refused, which makes double taps harmless.
 
-**Timing.** Turn: 90 s from the last action; answer: 30 s. On expiry the computer makes that one decision (for a turn: ends it, after drawing if needed). A seat with no Night Watch must not give itself away: when `legalActions` offers only `accept`, the player's own page accepts after a random 0.9 to 2 s.
+**Timing.** Turn: 90 s from the last action; answer and place: 30 s each. On expiry the computer makes that one decision (for a turn: ends it, after drawing if needed). A seat with no Veto! must not give itself away: when `legalActions` offers only `accept`, the player's own page accepts after a random 0.9 to 2 s.
 
 **Disconnects.** The seat is held and shown as "reconnecting". After 30 s the computer plays it (`auto`), and the player takes over again when they return with the same key, even after a reload. Leaving on purpose hands the seat to the computer for good. If the host drops, guests see "Waiting for the host" and redial; the host's reload restores the saved table and code. If the host leaves on purpose, the game ends for all. New people cannot join once started. Some school, work and mobile networks block direct connections: show the plain explanation.
 
@@ -200,14 +215,14 @@ The host maps a link to a seat by key and ignores any seat named in a message. `
 
 ## 7. Look and sound
 
-A night market after rain: dark teal cloth, lit stalls, hand-stitched labels. Flat inline SVG with a 3px ink outline.
+A craft city after rain: dark teal baize, lit windows, hand-stitched labels. Flat inline SVG with a 3px ink outline.
 
-**Card design:** goods cards show one large item in a round pool of lamplight, with a patterned cloth strip down the left edge and the bill numbers as stitched tags at the bottom. No coloured title bar across the top. Tricks have a dark face with a torn-poster shape. Coins are one large punched token. The back is a repeating knot pattern.
+**Card design:** deed cards show the district's emblem, one large item, in a round pool of lamplight, with a patterned cloth strip down the left edge and the rent numbers as stitched tags at the bottom. No coloured title bar across the top. Tricks have a dark face with a torn-poster shape. Coins are one large punched token. The back is a repeating knot pattern.
 
 | Token | Value | Use |
 |---|---|---|
 | --night | #14282D | page |
-| --cloth | #21434A | panels, stalls |
+| --cloth | #21434A | panels, player areas |
 | --card | #F7F8F3 | card face, dialogs |
 | --ink | #16242A | text and outlines on light |
 | --ink-soft | #52666D | secondary text on light |
@@ -218,31 +233,35 @@ A night market after rain: dark teal cloth, lit stalls, hand-stitched labels. Fl
 | maps, tea, spice, silk | #9AA9B2, #8DB255, #DE6B35, #CF7DBD | set colours |
 | books, lamps, clocks, gems | #8067AD, #F3C74F, #35A39B, #B9E3F5 | set colours |
 
-Every set also has its own icon and cloth pattern (contour lines, leaves, dots, waves, bars, glow rings, teeth, facets), so colour is never the only cue. Fonts: headings `"Trebuchet MS", "Gill Sans", sans-serif` bold; body `system-ui, sans-serif`; money uses tabular figures. Radius 12px, cards 10px. Spacing 4/8/12/16/24. Card ratio 5:7. Tap targets 44px or more. Motion: card moves 260 ms ease-out, set complete 500 ms lamp flare, haul 700 ms cart roll; `prefers-reduced-motion` turns moves into fades.
+Every set also has its own icon and cloth pattern (contour lines, leaves, dots, waves, bars, glow rings, teeth, facets), so colour is never the only cue. Fonts: headings `"Trebuchet MS", "Gill Sans", sans-serif` bold; body `system-ui, sans-serif`; money uses tabular figures. Radius 12px, cards 10px. Spacing 4/8/12/16/24. Card ratio 5:7. Tap targets 44px or more. Motion: card moves 260 ms ease-out, set complete 500 ms lamp flare, takeover 700 ms sweep; `prefers-reduced-motion` turns moves into fades.
 
-Sounds: draw, place, coin, pinch, swap, haul, block, bill, debt, complete, broken, turn, tick, win, lose, tap, error. Optional soft market murmur, off by default.
+Sounds: draw, place, coin, pinch, swap, haul, block, bill, debt, upgrade, complete, broken, turn, tick, win, lose, tap, error. Optional soft city murmur, off by default.
 
 ## 8. Screens
 
-**Home:** logo, Continue (if saved), Play the computer, Play with friends, How to play, Settings.
-**Setup:** 1 to 4 computer players, level, Start. **Friends:** name, Create room, or code and Join. **Lobby:** large code, Copy link, seat list, Start.
+**Home:** logo, Continue (if saved), Play, Play with friends online, Rules, Settings.
+**Setup:** players 2, 3 or 4; each other seat is Computer or Person on this device; difficulty Normal or Tough; names; Start. **Friends:** name, Create room, or code and Join. **Lobby:** large code, Copy link, seat list, Start.
 
 **Table, 390px portrait (top to bottom, no sideways page scroll)**
-1. Bar, 44px: menu, whose turn, goal, sound.
-2. Rivals: one compact panel each: name, hand count, purse total, complete sets, eight small set pips with counts. Two per row (one rival: full width). Tap to open full detail.
-3. Middle strip: deck, last discard, one-line log (tap for full log).
-4. Your stall: eight sets in two rows of four, each with icon, count/size, bill and a Complete mark; purse total below.
-5. Prompt line and buttons: plays left as 3 dots, End turn.
-6. Hand: overlapping fan, sideways scroll inside itself. Tap lifts a card and opens the action sheet: large card, text, its legal choices ("Add to Tea", "Purse 3◆", "Use").
+1. Bar, 44px: menu, whose turn, "Plays left 2 / 3", sound.
+2. Rivals: one compact panel each: name, hand count, bank total, complete sets, eight small set pips with counts. Two per row (one rival: full width). Tap to open full detail.
+3. Middle strip: deck with count, discard pile (tap to see it all, last on top), one-line log (tap for full log).
+4. Your area: eight sets in two rows of four, each with icon, "2/3" or a Complete mark, rent, upgrades. Below: bank total, tap to open.
+5. Prompt line and buttons: End turn, large; it glows at 0 plays.
+6. Hand: overlapping fan, sideways scroll inside itself. Tap lifts a card and opens the action sheet: large card, text, its legal choices ("Add to Teapot Wharf", "Bank as 3◆", "Use").
 
-**Laptop, 1000px and up:** rivals across the top with real mini cards, middle row centred, your stall below it, hand along the bottom, log in a 260px right column. Cards 96px wide, hover lifts. Keys: 1-9 choose card, Enter confirm, E end turn, Esc cancel.
+**Laptop, 1000px and up:** rivals across the top with real mini cards, middle row centred, your area below it, hand along the bottom, log in a 260px right column. Cards 96px wide, hover lifts and shows the card large. Keys: 1-9 choose card, Enter confirm, E end turn, Esc cancel.
 
 **Drawing:** tap the deck or the Draw 2 button.
-**Choosing targets:** after Use, legal rivals or cards glow and the rest dim; the prompt says what to tap; Cancel is always there. A bill offers "Add Rush Hour" when legal. Last step is one Confirm with the outcome ("Mia pays 7◆").
-**Answer sheet** (rises over the table, never hides your stall): what is happening, who did it, Night Watch button if you have one, Let it happen or the payment picker. The picker starts with `suggestPayment`, shows "Selected 5 of 4◆" and "No change is given" when over.
+**Wild deeds:** a set holding one shows "Flip wild"; it lists the legal districts for each and sends `move`.
+**Choosing targets:** after Use, legal rivals or cards glow and the rest dim; the prompt says what to tap; Cancel is always there. A rent card offers "Double Rent" 0, 1 or 2 as plays and hand allow. Last step is one Confirm with the outcome ("Mia pays 7◆").
+**Answer sheet** (rises over the table, never hides your area): what is happening, who did it, any Vetoes so far, "Play Veto!" if you have one, and Accept or the payment picker. The picker starts with `suggestPayment` and shows "Selected 6◆ / Owed 5◆", "No change is given" when over, and "Pay now", or "Pay all" when you cannot cover it.
+**Place sheet:** the received wild deed, one button per legal district.
+**Hand-over (pass-and-play):** when `session.handover` is a seat, cover the whole table: "Pass to Mia", why ("Ben played Foreclosure"), and one "I'm Mia" button that calls `session.ready()`. No hand is in the page until then. The events since that player last looked are then listed in the log.
 **End:** winner, everyone's sets, Play again, Home.
+**Debug:** off by default; Settings has the switch at the bottom, not available online. A small panel shows deck, discard and per-seat counts, `audit` result, seed, phase and seq, and the next 5 deck cards, plus "Give card" (any card id to any seat's hand).
 
-Rules help is written from section 3 in short cards with pictures. Use the texts in this file; no wording from other games.
+The Rules screen is written from section 3 in short cards with pictures, with the deck table from `CARDS`. Use the texts in this file; no wording from other games.
 
 Accessibility: buttons are real buttons, cards have `aria-label`, prompts are in an `aria-live="polite"` region, focus moves into sheets and back.
 
@@ -276,7 +295,7 @@ Plain ES modules, relative imports, no build, no external requests except PeerJS
 
 ```js
 // cards.js
-export const GAME       // {title:'Midnight Barter', id:'barter-v1'}  the only place either is written
+export const GAME       // {title:'Deed Rush', id:'deed-rush-v1'}  the only place either is written
 export const SETS       // SetKey[] in deck order
 export const SET        // Record<SetKey,{name,size,fees:int[],colour:'#hex'}>  colours as in section 7
 export const CARDS      // Card[112], CARDS[id].id === id
@@ -285,26 +304,29 @@ export const card = id => CARDS[id]
 // rules.js  (never mutates its input; uses only state.rng for chance)
 export function newGame({seats, seed})            // -> {state, events}; seed: uint32
 export function apply(state, seat, action)        // -> {ok:true,state,events} | {ok:false,error:string}
-export function viewFor(state, seat)              // -> View, with deadline null and auto all false
+export function viewFor(state, seat)              // -> View, with deadline null and auto all false; seat -1: nobody's view
 export function eventsFor(events, seat)           // -> events with other seats' drawn cards set to null
 export function legalActions(view)                // -> Action[] for view.you; [] when it is not their decision
-   // every legal draw, good, purse, move, trick (bills with and without Rush Hour), accept, block, end.
+   // every legal draw, good, purse, move, trick (rent with 0, 1 and 2 Double Rents), accept, block, place, end.
    // pay and discard: one suggested action only; use the checks below for others
 export function suggestPayment(view)              // -> int[]
 export function checkPayment(view, cards)         // -> {ok, total, due, error?}
-export function shelfInfo(view, seat, set)        // -> {count,size,complete,fee,box:boolean}
+export function shelfInfo(view, seat, set)        // -> {count,size,complete,fee,boost:boolean,luxury:boolean}; fee includes upgrades
 export function whoActs(viewOrState)              // -> seat | null
+export function audit(state)                      // -> {ok,total,missing:int[],repeated:int[]}; every card exactly once
+export function debugGive(state, seat, card)      // -> same shape as apply: moves a deck or discard card to a hand
 
 // ai.js
 export function choose(view, level, random)       // -> Action, always legal; random: () => [0,1)
 
 // table.js
-export function createTable({seats, seed, saved, pace, limits, clock})
+export function createTable({seats, seed, saved, pace, limits, clock, debug})
    // saved: snapshot() string or undefined; a bad one throws. pace:'normal'|'fast'
    // limits: null | {turn:ms, answer:ms}. clock: {now,setTimeout,clearTimeout}, defaults to the real one
    // -> {
    //   act(seat, action, seq) -> {ok, error?}     // a stale seq is refused
-   //   view(seat) -> View                         // with deadline and auto filled in
+   //   view(seat) -> View                         // with deadline and auto filled in; seat -1 allowed
+   //   debug: null unless debug:true, else {info() -> {seed,seq,phase,deck:int[],discard:int[],handCounts,audit}, give(seat,card)}
    //   subscribe(seat, fn(view, events)) -> off() // fires after each accepted action; not on subscribe
    //   setAuto(seat, on), snapshot() -> string, destroy() }
 ```
@@ -314,16 +336,20 @@ export function createTable({seats, seed, saved, pace, limits, clock})
 ```js
 Session = { online:boolean, you:int, view() -> View, act(action) -> void,
             on(fn) -> off(),        // fn({type:'update', view, events}) or fn({type:'refused', error, view})
-            leave() }
+            leave(),
+            handover:int|null, ready() -> void,   // pass-and-play; null and a no-op elsewhere
+            debug:object|null }                   // the table's debug object; null online
 ```
 
 B builds the solo one in `main.js` around `createTable`. C returns the same shape from `net.js`. B never checks which it has, apart from `online`.
+
+**Pass-and-play** is the solo session with 2 or more human seats. `you` is a getter: the human now looking. When `whoActs` becomes a different human, `handover` becomes that seat and `view()` returns `table.view(-1)` until `ready()`, which sets `you`, clears `handover` and sends an update. `act` is ignored during hand-over. The first turn and a loaded save also start with a hand-over. With one human, `handover` is always null. Events passed on during hand-over go through `eventsFor(events, -1)`.
 
 ### B
 
 ```js
 // store.js
-export const settings   // {name, level, rivals, fast, sound, volume, ambience}
+export const settings   // {name, level, players, fast, debug, sound, volume, ambience}
 export function saveSettings(patch)
 export function loadSolo() /* string|null */   export function saveSolo(text)   export function clearSolo()
 // board.js
@@ -344,8 +370,8 @@ export function artDefs()                          // one hidden <svg> with shar
 export function cardFace(id, {compact=false}={})   // viewBox 0 0 200 280; compact: big icon and value, no text
 export function cardBack()
 export function setIcon(set)                       // viewBox 0 0 48 48
-export function icon(name)                         // 'glint','play','complete','box','block','menu','sound','mute','copy','wifi'
-export function avatar(n)                          // n 0-4, five different traders, viewBox 0 0 64 64
+export function icon(name)                         // 'glint','play','complete','boost','luxury','block','flip','menu','sound','mute','copy','wifi'
+export function avatar(n)                          // n 0-4, five different dealers, viewBox 0 0 64 64
 export function logo()                             // draws GAME.title as text; viewBox 0 0 360 120
 
 // audio.js
@@ -374,36 +400,50 @@ export function connect(opts)
    // -> {retry(), stop(delayMs)}
 ```
 
-`net.js` runs the host's game with `createTable({limits:{turn:90000,answer:30000}})` and `setAuto`. It keeps `GAME.id + '-room'` (role, code, host token, own key, seat keys and table snapshot). PeerJS loads only when playing online, by a script tag resolved from `import.meta.url`. Id prefix: `GAME.id + '-'`. Set `proto` to 2.
+`net.js` runs the host's game with `createTable({limits:{turn:90000,answer:30000}})` and `setAuto`. It keeps `GAME.id + '-room'` (role, code, host token, own key, seat keys and table snapshot). PeerJS loads only when playing online, by a script tag resolved from `import.meta.url`. Id prefix: `GAME.id + '-'`. Set `proto` to 3.
 
 ## 10. Tests and first integration
 
-**A:** deck counts, ids and total; each trick's effect; block chains of 1, 2 and 3 for single and multi-target tricks; payment too small, exact, over, needless card, nothing to pay with, Joker refused; wild cards moving and breaking a set; Strongbox against Midnight Haul and on breaking; Rush Hour needing 2 plays; draw 2 or 5; no 4th play; hand limit; win on another's turn; empty deck; views contain no other hand, deck or rng; 200 seeded bot games at mixed levels and sizes finish, keep all 112 cards exactly once after every action, and average under 40 turns per player (tune bills or card counts if not, and update this file).
+**A:** deck counts, ids and total; each action card's effect; Veto chains of 1 to 5 for single and multi-target actions; payment too small, exact, over, needless card, nothing to pay with, paying with deeds and upgrades, Open Deed refused; place steps after a swap and a payment; wilds moving and breaking a set; Open Deeds alone not complete; upgrades on breaking and against Hostile Takeover; Double Rent alone refused, x2 and x4 with their plays; draw 2 or 5; no 4th play; hand limit; Hostile Takeover winning; win on another's turn; win midway through several targets; empty deck; views contain no other hand, deck or rng; 200 seeded bot games at mixed levels and sizes finish, keep all 112 cards exactly once after every action, and average under 40 turns per player (tune rent or card counts if not, and update this file).
 **C:** in-memory room with 3 guests: join, full, bad messages, stale `seq`, drop and return with the same key, host resume, no message to a guest contains another hand. Art: every card id and icon returns well-formed SVG.
-**B:** one browser look at 390px and laptop: a full solo game, console errors, sideways overflow.
+**B:** one browser look at 390px and laptop: a full solo game, a two-person pass-and-play turn, console errors, sideways overflow.
 
 **Order:** merge A, then C, then B. Then check once: one solo game, one two-browser online game with a reload on each side, and served from a subpath.
 
-## 11. Changes from revision 1, for work already started
+## 11. Changes from revision 2, for work already started
 
-**Same:** folder, files, owners, every function name and signature in rules, ai, table, store, board, motion, screens, audio, net and peer, the Session, Room and Lobby shapes, the online protocol, block chains, payment rules, the deck size (112), and the id ranges for coins (43-67) and tricks (68-111).
-
-**Renamed**
+**Same:** folder, files, owners, set keys, colours, patterns, all deeds, wilds and coins with their ids and numbers, trick keys and ids 68-103, card types, every existing function name, Room and Lobby shapes, and message types. Emblems in `art.js` and all sounds stay.
 
 | Was | Now |
 |---|---|
-| WEATHERS, WEATHER, weatherIcon | SETS, SET, setIcon |
-| weather (field in actions, events, pending) | set |
-| Card.weathers; types jar, prism, rainbow, front | Card.sets; good, mixed, joker, trick |
-| Shelf.jars, Shelf.wax | Shelf.cards, Shelf.box |
-| breath; View.sealed; shelfInfo sealed, wax | plays; View.complete; complete, box |
-| actions jar, front | good, trick |
-| buzz:int[] | double:int or null |
-| events jar, front, dry, whirl, waxbreak, seal, unseal | good, trick, stopped, haul, boxbreak, complete, broken |
-| keys gust, trade, whirl, umbrella, private, open, buzz, downpour, storm, second, wax | pinch, swap, haul, block, bill, billall, double, levy, debt, restock, box |
-| win reason shelves | sets |
+| Midnight Barter, barter-v1 | Deed Rush, deed-rush-v1 |
+| Card names and texts | New (section 2); set names are districts, longer, so check they fit |
+| restock ids 104-108 | 104-106 |
+| box, ids 109-111 | boost 107-109, luxury 110-111 |
+| Shelf.box; shelfInfo box | boost and luxury in both |
+| double: int or null | double: int[] of up to 2, in action, pending and event |
+| levels easy, normal, sharp | normal, tough |
+| View.discardCount, discardTop | View.discard |
+| event boxbreak | upgrade, upgradelost |
+| state v 2, proto 2 | 3, 3 |
+| settings.rivals | settings.players |
 
-**Removed:** Card.cost, the face-up row (`sill` in state, view, draw action and draw event).
-**Added:** GAME.
-**Rules:** draw 2 not 3; 3 plays not 4 breath; every card costs one play; deal 5; hand limit 7; goal 3 for everyone; Rush Hour doubles instead of +3, one per bill; Strongbox adds 3 (3 copies); Fresh Delivery has 5 copies; 8 sets not 7; 3 Jokers.
-**All new:** theme, card names and text, palette, card art, icons, sound names.
+**Added:** phase and action `place`, `placing`; `audit`, `debugGive`, table `debug`; view of seat -1; Session `handover`, `ready`, `debug`; sound `upgrade`; icons `boost`, `luxury`, `flip` (`box` gone).
+
+**Net:** in `cleanAction`, allow `place` and check `double` as an array of at most 2 ids; update `LEVELS` and `PROTO`; add `handover:null`, `ready(){}`, `debug:null` to the session.
+**Art:** replace the `box` emblem and icon with `boost` and `luxury`.
+
+## 12. Edge cases settled here
+
+1. Broken set: its upgrades are discarded, not returned. Upgrades paid away go to the receiver's bank.
+2. A takeover brings upgrades along; duplicates are discarded; a Luxury Upgrade absorbs one takeover.
+3. Extra cards on a full set belong to the complete set and cannot be foreclosed or swapped.
+4. Received wilds are placed by the receiver before the win check. Taken whole sets are not re-placed.
+5. Needless cards in a payment are refused.
+6. A target with nothing to pay may still Veto, and is still asked, so a hand gives nothing away.
+7. Rent is fixed when played, even if a payment from an earlier target changes the set.
+8. A win stops the rest of a multi-target action.
+9. Vetoed Double Rents are spent. With several targets, a Veto removes only that target's share.
+10. Wilds may still be moved at 0 plays, until End turn. Moving one may break your own set.
+11. An empty hand during a turn draws nothing extra; the 5-card draw is only at the start of a turn.
+12. Both piles empty: draw what there is; a full idle round ends the game.
