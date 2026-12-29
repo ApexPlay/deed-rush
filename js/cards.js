@@ -4,14 +4,14 @@ export const GAME = Object.freeze({ title: 'Deed Rush', id: 'deed-rush-v1' });
 
 //            key       district          size  rent by cards held  value  copies  colour
 const DISTRICTS = [
-  ['maps', 'Compass Court', 2, [1, 3], 1, 3, '#9AA9B2'],
-  ['tea', 'Teapot Wharf', 3, [1, 2, 4], 1, 4, '#8DB255'],
-  ['spice', 'Saffron Steps', 3, [1, 3, 5], 2, 4, '#DE6B35'],
-  ['silk', 'Ribbon Row', 3, [2, 3, 6], 3, 4, '#CF7DBD'],
-  ['books', 'Inkwell Lane', 4, [1, 2, 4, 7], 2, 5, '#8067AD'],
-  ['lamps', 'Lantern Hill', 3, [2, 4, 7], 3, 4, '#F3C74F'],
-  ['clocks', 'Cogwheel Yard', 4, [2, 4, 6, 9], 4, 5, '#35A39B'],
-  ['gems', 'Facet Heights', 2, [4, 8], 5, 3, '#B9E3F5'],
+  ['maps', 'San Diego', 2, [1, 3], 1, 3, '#9AA9B2'],
+  ['tea', 'Seattle', 3, [1, 2, 4], 1, 4, '#8DB255'],
+  ['spice', 'New Orleans', 3, [1, 3, 5], 2, 4, '#DE6B35'],
+  ['silk', 'Los Angeles', 3, [2, 3, 6], 3, 4, '#CF7DBD'],
+  ['books', 'Boston', 4, [1, 2, 4, 7], 2, 5, '#8067AD'],
+  ['lamps', 'Philadelphia', 3, [2, 4, 7], 3, 4, '#F3C74F'],
+  ['clocks', 'Chicago', 4, [2, 4, 6, 9], 4, 5, '#35A39B'],
+  ['gems', 'New York', 2, [4, 8], 5, 3, '#B9E3F5'],
 ];
 
 export const SETS = Object.freeze(DISTRICTS.map(d => d[0]));

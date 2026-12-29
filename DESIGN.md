@@ -28,14 +28,14 @@ Card ids are fixed integers 0 to 111 in exactly the order below. `newGame` runs 
 
 | Key | District | Full size | Rent by cards held | Value | Copies | Ids |
 |---|---|---|---|---|---|---|
-| maps | Compass Court | 2 | 1, 3 | 1 | 3 | 0-2 |
-| tea | Teapot Wharf | 3 | 1, 2, 4 | 1 | 4 | 3-6 |
-| spice | Saffron Steps | 3 | 1, 3, 5 | 2 | 4 | 7-10 |
-| silk | Ribbon Row | 3 | 2, 3, 6 | 3 | 4 | 11-14 |
-| books | Inkwell Lane | 4 | 1, 2, 4, 7 | 2 | 5 | 15-19 |
-| lamps | Lantern Hill | 3 | 2, 4, 7 | 3 | 4 | 20-23 |
-| clocks | Cogwheel Yard | 4 | 2, 4, 6, 9 | 4 | 5 | 24-28 |
-| gems | Facet Heights | 2 | 4, 8 | 5 | 3 | 29-31 |
+| maps | San Diego | 2 | 1, 3 | 1 | 3 | 0-2 |
+| tea | Seattle | 3 | 1, 2, 4 | 1 | 4 | 3-6 |
+| spice | New Orleans | 3 | 1, 3, 5 | 2 | 4 | 7-10 |
+| silk | Los Angeles | 3 | 2, 3, 6 | 3 | 4 | 11-14 |
+| books | Boston | 4 | 1, 2, 4, 7 | 2 | 5 | 15-19 |
+| lamps | Philadelphia | 3 | 2, 4, 7 | 3 | 4 | 20-23 |
+| clocks | Chicago | 4 | 2, 4, 6, 9 | 4 | 5 | 24-28 |
+| gems | New York | 2 | 4, 8 | 5 | 3 | 29-31 |
 
 **Split Deeds, type `mixed`, 8 (32-39).** Count as either of two districts. maps/tea x1, value 1 (32); tea/spice x2, value 2 (33-34); silk/lamps x2, value 3 (35-36); books/clocks x2, value 4 (37-38); lamps/gems x1, value 4 (39).
 
@@ -248,7 +248,7 @@ Sounds: draw, place, coin, pinch, swap, haul, block, bill, debt, upgrade, comple
 3. Middle strip: deck with count, discard pile (tap to see it all, last on top), one-line log (tap for full log).
 4. Your area: eight sets in two rows of four, each with icon, "2/3" or a Complete mark, rent, upgrades. Below: bank total, tap to open.
 5. Prompt line and buttons: End turn, large; it glows at 0 plays.
-6. Hand: overlapping fan, sideways scroll inside itself. Tap lifts a card and opens the action sheet: large card, text, its legal choices ("Add to Teapot Wharf", "Bank as 3◆", "Use").
+6. Hand: overlapping fan, sideways scroll inside itself. Tap lifts a card and opens the action sheet: large card, text, its legal choices ("Add to Seattle", "Bank as 3◆", "Use").
 
 **Laptop, 1000px and up:** rivals across the top with real mini cards, middle row centred, your area below it, hand along the bottom, log in a 260px right column. Cards 96px wide, hover lifts and shows the card large. Keys: 1-9 choose card, Enter confirm, E end turn, Esc cancel.
 
