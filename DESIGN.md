@@ -215,21 +215,21 @@ The host maps a link to a seat by key and ignores any seat named in a message. `
 
 ## 7. Look and sound
 
-A craft city after rain: dark teal baize, lit windows, hand-stitched labels. Flat inline SVG with a 3px ink outline.
+A classic property game on a wooden table: blue felt, a cream board, title deeds with a colour band, brass counters. Our own names, board, cards and artwork throughout. Flat inline SVG with a 3px ink outline.
 
 **Card design:** deed cards show the district's emblem, one large item, in a round pool of lamplight, with a patterned cloth strip down the left edge and the rent numbers as stitched tags at the bottom. No coloured title bar across the top. Tricks have a dark face with a torn-poster shape. Coins are one large punched token. The back is a repeating knot pattern.
 
 | Token | Value | Use |
 |---|---|---|
-| --night | #14282D | page |
-| --cloth | #21434A | panels, player areas |
-| --card | #F7F8F3 | card face, dialogs |
-| --ink | #16242A | text and outlines on light |
-| --ink-soft | #52666D | secondary text on light |
-| --pale | #DCEBEA | text on dark |
-| --go | #FF8A65 | main button (ink text) |
-| --glint | #F2C14E | money (ink text) |
-| --ok / --danger | #2C7A5B / #B3303F | complete / you owe (white text) |
+| --wood / --night | #4A2C1A / #2E1A10 | page / bar and hand rail |
+| --felt / --cloth | #24506B / #1B3E54 | table / rival panels |
+| --board / --empty | #F3E3BF / #E2D0A6 | board / empty deed space |
+| --card | #FFFBF0 | card face, dialogs |
+| --ink / --ink-soft | #2B1D14 / #6B5442 | text and outlines on light / secondary |
+| --pale / --quiet | #FFF4DC / #CDB79A | text on dark / the log |
+| --go | #F28C38 | main button (ink text) |
+| --glint | #E9B949 | money (ink text) |
+| --ok / --danger | #2C6B4B / #A32A38 | complete / you owe (white text) |
 | maps, tea, spice, silk | #9AA9B2, #8DB255, #DE6B35, #CF7DBD | set colours |
 | books, lamps, clocks, gems | #8067AD, #F3C74F, #35A39B, #B9E3F5 | set colours |
 
@@ -239,18 +239,18 @@ Sounds: draw, place, coin, pinch, swap, haul, block, bill, debt, upgrade, comple
 
 ## 8. Screens
 
-**Home:** logo, Continue (if saved), Play, Play with friends online, Rules, Settings.
+**Home:** a square board of the eight cities; in its centre the title and one main button (Continue if a game is saved, else Play). Below: New game (if saved), Play with friends online, How to play, Settings. The main button never needs scrolling.
 **Setup:** players 2, 3 or 4; each other seat is Computer or Person on this device; difficulty Normal or Tough; names; Start. **Friends:** name, Create room, or code and Join. **Lobby:** large code, Copy link, seat list, Start.
 
 **Table, 390px portrait (top to bottom, no sideways page scroll)**
-1. Bar, 44px: menu, whose turn, "Plays left 2 / 3", sound.
+1. Bar, 44px: menu, whose turn, plays left as three coins, sound.
 2. Rivals: one compact panel each: name, hand count, bank total, complete sets, eight small set pips with counts. Two per row (one rival: full width). Tap to open full detail.
-3. Middle strip: deck with count, discard pile (tap to see it all, last on top), one-line log (tap for full log).
+3. Middle strip: deck with count, discard pile (tap to see it all, last on top), the latest log line in small muted text (tap for the full log).
 4. Your area: eight sets in two rows of four, each with icon, "2/3" or a Complete mark, rent, upgrades. Below: bank total, tap to open.
 5. Prompt line and buttons: End turn, large; it glows at 0 plays.
 6. Hand: large cards that sit side by side and overlap only when the hand is full, sideways scroll inside itself. Tap lifts a card and opens the action sheet: large card, text, its legal choices ("Add to Seattle", "Bank as 3◆", "Use").
 
-**Laptop, 1000px and up:** rivals across the top with real mini cards, middle row centred, your area below it, hand along the bottom, log in a 260px right column. Hand cards are up to 150px wide (128px on short screens) so they read without hovering; the hand stays pinned to the bottom. Action cards are plum (#3A2C52) with a gold edge. Keys: 1-9 choose card, Enter confirm, E end turn, Esc cancel.
+**Laptop, 1000px and up:** rivals across the top with real mini cards, middle row centred, your area below it, hand along the bottom, log in a quiet 184px right column (small muted text, no panel, the newest 12 lines) that folds to 52px. Hand cards are up to 150px wide (128px on short screens) so they read without hovering; the hand stays pinned to the bottom. Action cards are plum (#3A2C52) with a gold edge. Keys: 1-9 choose card, Enter confirm, E end turn, Esc cancel.
 
 **Drawing:** tap the deck or the Draw 2 button.
 **Wild deeds:** a set holding one shows "Flip wild"; it lists the legal districts for each and sends `move`.
@@ -258,7 +258,7 @@ Sounds: draw, place, coin, pinch, swap, haul, block, bill, debt, upgrade, comple
 **Answer sheet** (rises over the table, never hides your area): what is happening, who did it, any Vetoes so far, "Play Veto!" if you have one, and Accept or the payment picker. The picker starts with `suggestPayment` and shows "Selected 6◆ / Owed 5◆", "No change is given" when over, and "Pay now", or "Pay all" when you cannot cover it.
 **Place sheet:** the received wild deed, one button per legal district.
 **Hand-over (pass-and-play):** when `session.handover` is a seat, cover the whole table: "Pass to Mia", why ("Ben played Foreclosure"), and one "I'm Mia" button that calls `session.ready()`. No hand is in the page until then. The events since that player last looked are then listed in the log.
-**End:** winner, everyone's sets, Play again, Home.
+**End:** the winner and their complete cities as deeds, confetti when you win, everyone's sets, Play again, Home.
 **Debug:** off by default; Settings has the switch at the bottom, not available online. A small panel shows deck, discard and per-seat counts, `audit` result, seed, phase and seq, and the next 5 deck cards, plus "Give card" (any card id to any seat's hand).
 
 The Rules screen is written from section 3 in short cards with pictures, with the deck table from `CARDS`. Use the texts in this file; no wording from other games.

@@ -33,7 +33,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
   const queue = [];
   const log = [];
 
-  const bar = h('header.bar');
+  const bar = h('header.bar', { 'data-a': 'turn' });
   const rivals = h('section.rivals', { 'aria-label': 'Rivals' });
   const middle = h('section.middle');
   const mine = h('section.mine', { 'aria-label': 'Your area' });
@@ -41,7 +41,11 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
   const panel = h('div.panel');
   const hand = h('div.hand', { 'data-a': 'hand', 'aria-label': 'Your hand' });
   const dock = h('section.dock', null, prompt, panel, hand);
-  const logCol = h('aside.logcol', { 'aria-label': 'Log' });
+  const logToggle = h('button.logtoggle', { onclick: () => { saveSettings({ log: !settings.log }); showLog(); } }, 'Log');
+  const logItems = h('ol');
+  const logCol = h('aside.logcol', { 'aria-label': 'Log' }, logToggle, logItems);
+  const showLog = () => { logCol.classList.toggle('shut', !settings.log); logToggle.setAttribute('aria-expanded', String(!!settings.log)); };
+  showLog();
   const debugBox = h('section.debug');
   const table = h('div.table', null, bar, rivals, middle, mine, dock, debugBox);
   const cover = h('div.cover', { hidden: true });
@@ -75,9 +79,10 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     const turn = view.turn === view.you ? 'Your turn' : `${name(view.turn)}'s turn`;
     bar.replaceChildren(
       h('button.iconbtn', { 'aria-label': 'Menu', onclick: menu }, art(icon('menu'))),
+      view.phase === 'over' ? null : art(avatar(view.turn), 'avatar'),
       h('b.turn', null, view.phase === 'over' ? 'Game over' : turn),
       h('span.clock'),
-      h('span.plays', null, `Plays left ${view.plays} / 3`),
+      h('span.plays', { role: 'img', 'aria-label': `Plays left ${view.plays} of 3` }, 'Plays ', [1, 2, 3].map(n => h('i', { class: n <= view.plays ? 'on' : '' }))),
       h('button.iconbtn', {
         'aria-label': settings.sound ? 'Turn sound off' : 'Turn sound on',
         'aria-pressed': String(!settings.sound),
@@ -126,7 +131,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
         'aria-label': `${name(s)}: ${view.handCounts[s]} cards in hand, bank ${total(view.purses[s])}, ${view.complete[s]} complete sets. ${note}`,
         onclick: () => (glow ? choose('target', s) : detail(s)),
       },
-      h('span.who', null, art(avatar(s), 'avatar'), h('b', null, name(s))),
+      h('span.who', null, art(avatar(s), 'avatar'), h('b', null, name(s)), view.turn === s && view.phase !== 'over' ? h('span.now', null, 'Turn') : null),
       h('span.stats', null,
         h('span', null, `Hand ${view.handCounts[s]}`),
         h('span.money', { 'data-a': `bank-${s}` }, `${total(view.purses[s])}◆`),
@@ -151,11 +156,13 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
         'data-a': 'deck', class: drawable ? 'glow' : '', 'aria-label': `Deck, ${view.deckCount} cards${drawable ? '. Draw' : ''}`,
         onclick: () => { if (drawable) send({ t: 'draw' }); },
       }, h('span.card', { html: cardBack() }), h('b', null, view.deckCount)),
+      h('div.centre', { 'aria-hidden': 'true' }, art(avatar(view.turn), 'avatar'),
+        h('span', null, view.phase === 'over' ? 'Game over' : view.turn === view.you ? 'Your turn' : `${name(view.turn)}'s turn`)),
       h('button.pile', {
         'data-a': 'discard', 'aria-label': `Discard pile, ${view.discard.length} cards`, onclick: discardList,
       }, top === undefined ? h('span.card.none') : cardEl(top, { compact: true }), h('b', null, view.discard.length)),
       h('button.logline', { onclick: logList, 'aria-label': 'Open the log' }, log[log.length - 1] || 'The log starts here.'));
-    logCol.replaceChildren(h('h2', null, 'Log'), h('ol', null, [...log].reverse().slice(0, 80).map(t => h('li', null, t))));
+    logItems.replaceChildren(...[...log].reverse().slice(0, 12).map(t => h('li', null, t)));
   }
 
   /* ---------- your area ---------- */
@@ -200,7 +207,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
 
   function menu() {
     const close = openSheet('Menu', h('div.choices', null,
-      h('button.btn', { onclick: () => { close(); showHelp(); } }, 'Rules'),
+      h('button.btn', { onclick: () => { close(); showHelp(); } }, 'How to play'),
       h('button.btn', { onclick: () => { close(); showSettings(); } }, 'Settings'),
       h('button.btn', { onclick: () => { close(); logList(); } }, 'Log'),
       view.phase === 'over' ? h('button.btn', { onclick: () => { close(); ended = false; finish(); } }, 'Results') : null,

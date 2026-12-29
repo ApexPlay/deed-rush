@@ -1,7 +1,7 @@
 // Home, setup, friends, lobby, help, settings and end screens, plus the small DOM helpers the table shares.
 import { GAME, SETS, SET, CARDS } from './cards.js';
 import { shelfInfo } from './rules.js';
-import { cardFace, setIcon, icon, avatar, logo } from './art.js';
+import { cardFace, setIcon, icon, avatar, boardArt, logo } from './art.js';
 import { cleanCode } from './net.js';
 import { settings, saveSettings, loadSolo } from './store.js';
 
@@ -106,14 +106,20 @@ function screen(cls, ...kids) {
 const btn = (label, onclick, cls = '') => h('button.btn' + cls, { onclick }, label);
 
 export function showHome() {
+  const saved = loadSolo();
   screen('home',
-    art(logo(), 'logo'),
     h('h1.sr', null, GAME.title),
-    loadSolo() ? btn('Continue', () => nav.resume(), '.go') : null,
-    btn('Play', showSetup, loadSolo() ? '' : '.go'),
-    btn('Play with friends online', () => showFriends()),
-    btn('Rules', showHelp),
-    btn('Settings', showSettings));
+    h('div.loop', null,
+      art(boardArt(), 'loopart'),
+      art(avatar(0), 'token'),
+      h('div.loopmid', null,
+        art(logo(), 'logo'),
+        saved ? btn('Continue', () => nav.resume(), '.go') : btn('Play', showSetup, '.go'))),
+    h('div.homerow', null,
+      saved ? btn('New game', showSetup, '.full') : null,
+      btn('Play with friends online', () => showFriends(), '.full'),
+      btn('How to play', showHelp),
+      btn('Settings', showSettings)));
 }
 
 function segmented(label, options, value, onPick) {
@@ -278,7 +284,7 @@ export function showHelp() {
   const type = t => c => c.type === t;
   const trick = k => c => c.key === k;
   const ic = name => art(icon(name), 'bigico');
-  openSheet('Rules', h('div.rules', null,
+  openSheet('How to play', h('div.rules', null,
     ruleCard('Goal', [ic('complete')], 'Be first to hold 3 complete sets. Each district is one set.'),
     ruleCard('Your turn', [pic(type('good')), pic(type('coin')), pic(type('trick'))],
       'Draw 2 cards, or 5 if your hand is empty.',
@@ -327,8 +333,9 @@ export function showSettings() {
 
 export function showEnd(view, { onAgain, onExit, canAgain = true }) {
   const who = view.winner;
-  const rows = view.seats.map((seat, i) => h('div.endrow', { class: i === who ? 'won' : '' },
-    h('div', null, art(avatar(i), 'avatar'), h('b', null, seat.name), ` ${view.complete[i]} complete`),
+  const order = view.seats.map((_, i) => i).sort((a, b) => (b === who) - (a === who) || view.complete[b] - view.complete[a]);
+  const rows = order.map(i => h('div.endrow', { class: i === who ? 'won' : '' },
+    h('div', null, art(avatar(i), 'avatar'), h('b', null, view.seats[i].name), ` ${view.complete[i]} complete`),
     h('div.endsets', null, SETS.map(key => {
       const info = shelfInfo(view, i, key);
       if (!info.count) return null;
@@ -337,8 +344,15 @@ export function showEnd(view, { onAgain, onExit, canAgain = true }) {
       art(setIcon(key)), `${info.count}/${info.size}`);
     }))));
   const title = who === view.you ? 'You win!' : `${view.seats[who]?.name ?? 'Nobody'} wins`;
+  const cheer = view.you < 0 || who === view.you;
+  const hero = who === null || who === undefined ? null : h('div.endhero', null,
+    cheer ? h('span.confetti', { 'aria-hidden': 'true' }, Array.from({ length: 24 }, (_, i) =>
+      h('i', { style: `--i:${i};--d:${(i * 7) % 10};--set:${SET[SETS[i % 8]].colour}` }))) : null,
+    art(avatar(who), 'avatar'),
+    h('div.wonsets', null, SETS.filter(key => shelfInfo(view, who, key).complete).map((key, i) =>
+      h('span.wondeed', { style: `--i:${i};--set:${SET[key].colour}` }, art(setIcon(key)), h('div', null, SET[key].name)))));
   let close = null;
-  close = openSheet(title, h('div.end', null, rows,
+  close = openSheet(title, h('div.end', null, hero, rows,
     canAgain
       ? h('button.btn.go', { onclick: () => { close(); onAgain(); } }, 'Play again')
       : h('p', null, 'The host can start a rematch.'),

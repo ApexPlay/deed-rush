@@ -2,8 +2,8 @@
 // Every function returns a string. Patterns live in artDefs(), which the page inserts once.
 import { GAME, SETS, SET, CARDS } from './cards.js';
 
-const INK = '#16242A', INK_SOFT = '#52666D', PAPER = '#F7F8F3', PALE = '#DCEBEA';
-const NIGHT = '#14282D', CLOTH = '#21434A', GO = '#FF8A65', GLINT = '#F2C14E', LAMP = '#FBE8AE';
+const INK = '#2B1D14', INK_SOFT = '#6B5442', PAPER = '#FFFBF0', PALE = '#FFF4DC';
+const NIGHT = '#2E1A10', CLOTH = '#1B3E54', GO = '#F28C38', GLINT = '#E9B949', LAMP = '#FBE8AE';
 const HEAD = "'Trebuchet MS','Gill Sans',sans-serif";
 const BODY = 'system-ui,sans-serif';
 
@@ -85,8 +85,8 @@ const CLOTHS = {
   gems: [20, line('M10 0 20 10 10 20 0 10ZM0 0l20 20M20 0 0 20', 1)]
 };
 const KNOT =
-  line('M0 20C0 9 9 0 20 0S40 9 40 20 31 40 20 40 0 31 0 20Z', 3, CLOTH) +
-  line('M0 0C14 8 26 8 40 0M0 40C14 32 26 32 40 40M0 0C8 14 8 26 0 40M40 0C32 14 32 26 40 40', 3, '#35666C') +
+  line('M0 20C0 9 9 0 20 0S40 9 40 20 31 40 20 40 0 31 0 20Z', 3, '#2F6282') +
+  line('M0 0C14 8 26 8 40 0M0 40C14 32 26 32 40 40M0 0C8 14 8 26 0 40M40 0C32 14 32 26 40 40', 3, '#47809F') +
   circle(20, 20, 5, GLINT, 1.5);
 
 export function artDefs() {
@@ -101,7 +101,7 @@ export function artDefs() {
     `<stop offset="0.65" stop-color="${LAMP}" stop-opacity="0.7"/><stop offset="1" stop-color="${LAMP}" stop-opacity="0"/></radialGradient>`;
   // zero size rather than display:none, which stops some browsers painting the patterns
   return '<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">' +
-    `<defs>${cloths}${pattern('art-knot', 40, `<rect width="40" height="40" fill="${NIGHT}"/>${KNOT}`)}${pool}</defs></svg>`;
+    `<defs>${cloths}${pattern('art-knot', 40, `<rect width="40" height="40" fill="${CLOTH}"/>${KNOT}`)}${pool}</defs></svg>`;
 }
 
 // ---------- action card emblems, on a 96 x 96 grid ----------
@@ -282,9 +282,9 @@ export function cardFace(id, { compact = false } = {}) {
 
 export function cardBack() {
   return svg('0 0 200 280',
-    frame(NIGHT) + `<rect x="12" y="12" width="176" height="256" rx="10" fill="url(#art-knot)"/>` +
+    frame(CLOTH) + `<rect x="12" y="12" width="176" height="256" rx="10" fill="url(#art-knot)"/>` +
     rect(12, 12, 176, 256, 10, 'none', 3, PALE) +
-    circle(100, 140, 34, NIGHT, 4, PALE) + moon(100, 140, 20));
+    circle(100, 140, 34, GLINT, 4) + text(100, 155, '\u25C6', 44));
 }
 
 export function setIcon(set) {
@@ -342,15 +342,38 @@ export function avatar(n) {
     circle(32, 30, 15, who.skin, 2) + eyes() + smile + who.top);
 }
 
+/* The home board: 400 x 400, corners 84, city spaces 116 x 84, colour band on the outer edge. */
+const BOARD = '#F3E3BF', FELT = '#24506B';
+const SPACES = [ // set, x, y, w, h, side of the band
+  ['silk', 84, 0, 116, 84, 'top'], ['spice', 200, 0, 116, 84, 'top'],
+  ['tea', 316, 84, 84, 116, 'right'], ['books', 316, 200, 84, 116, 'right'],
+  ['lamps', 200, 316, 116, 84, 'bottom'], ['gems', 84, 316, 116, 84, 'bottom'],
+  ['clocks', 0, 200, 84, 116, 'left'], ['maps', 0, 84, 84, 116, 'left'],
+];
+const BAND = {
+  top: (x, y, w) => [x, y, w, 14], bottom: (x, y, w, h) => [x, y + h - 14, w, 14],
+  left: (x, y, w, h) => [x, y, 14, h], right: (x, y, w, h) => [x + w - 14, y, 14, h],
+};
+export function boardArt() {
+  const spaces = SPACES.map(([set, x, y, w, h, side]) => {
+    const cx = x + w / 2 + (side === 'left' ? 7 : side === 'right' ? -7 : 0);
+    const top = y + (h - 62) / 2 + (side === 'top' ? 7 : side === 'bottom' ? -7 : 0);
+    return rect(x, y, w, h, 0, BOARD, 2.5) + rect(...BAND[side](x, y, w, h), 0, c(set), 2.5) +
+      at(cx - 21.6, top, 0.9, good(set)) + text(cx, top + 59, SET[set].name, 13);
+  }).join('');
+  const corner = (x, y, body) => rect(x, y, 84, 84, 0, PAPER, 2.5) + at(x, y, 1, body);
+  const coin = circle(42, 42, 25, GLINT, 3) + circle(42, 42, 18, 'none', 2) + text(42, 50, '\u25C6', 24);
+  const house = shape('M20 42 42 20 64 42V64H20Z', GO) + rect(36, 48, 12, 16, 1, PAPER, 2.5);
+  const key = circle(30, 42, 12, GLINT, 3) + circle(30, 42, 4, PAPER, 2) + shape('M42 38H68V52H62V46H56V50H50V46H42Z', GLINT, 3);
+  const deed = rect(26, 16, 32, 50, 4, PAPER, 3) + rect(26, 16, 32, 13, 3, GO, 3) + line('M33 40H51M33 48H51M33 56H45', 2.5);
+  return svg('0 0 400 400', rect(84, 84, 232, 232, 0, FELT, 3) + spaces + corner(0, 0, coin) + corner(316, 0, house) +
+    corner(316, 316, key) + corner(0, 316, deed) + rect(1.5, 1.5, 397, 397, 6, 'none', 3), ' aria-hidden="true"');
+}
+
+/* The wordmark: three small deeds over the title. */
 export function logo() {
-  const title = GAME.title;
-  const fit = title.length > 11 ? ' textLength="320" lengthAdjust="spacingAndGlyphs"' : '';
-  const lamp = (x, y, set) => line(`M${x} ${y - 8}v8`, 2, PALE) +
-    shape(`M${x - 6} ${y}h12C${x + 15} ${y + 6} ${x + 15} ${y + 20} ${x + 6} ${y + 26}h-12C${x - 15} ${y + 20} ${x - 15} ${y + 6} ${x - 6} ${y}Z`, c(set), 2);
-  return svg('0 0 360 120',
-    line('M10 10Q180 48 350 10', 2, PALE) +
-    lamp(70, 28, 'spice') + lamp(125, 35, 'lamps') + lamp(235, 35, 'clocks') + lamp(290, 28, 'silk') +
-    moon(180, 30, 17) +
-    text(180, 100, title, 40, { fill: PALE, extra: ` stroke="${INK}" stroke-width="6" stroke-linejoin="round" paint-order="stroke"${fit}` }),
-    `role="img" aria-label="${esc(title)}"`);
+  const deed = (x, y, turn, set) => `<g transform="translate(${x} ${y}) rotate(${turn})">` +
+    rect(-13, -18, 26, 36, 3, PAPER, 2.5) + rect(-13, -18, 26, 10, 3, c(set), 2.5) + '</g>';
+  return svg('0 0 220 96', deed(88, 26, -14, 'spice') + deed(132, 26, 14, 'clocks') + deed(110, 23, 0, 'lamps') +
+    text(110, 84, GAME.title, 38, { fill: PALE, extra: ` stroke="${INK}" stroke-width="6" stroke-linejoin="round" paint-order="stroke" textLength="204" lengthAdjust="spacingAndGlyphs"` }));
 }

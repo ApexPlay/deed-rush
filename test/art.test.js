@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GAME, SETS, CARDS } from '../js/cards.js';
-import { artDefs, cardFace, cardBack, setIcon, icon, avatar, logo } from '../js/art.js';
+import { GAME, SETS, SET, CARDS } from '../js/cards.js';
+import { artDefs, cardFace, cardBack, setIcon, icon, avatar, boardArt, logo } from '../js/art.js';
 
 // A small strict XML check: balanced tags, quoted and unrepeated attributes, escaped text.
 function wellFormed(source, what) {
@@ -62,6 +62,8 @@ test('back, set icons, interface icons, dealers and logo', () => {
   dealers.forEach((d, n) => wellFormed(d, `avatar ${n}`));
   assert.equal(new Set(dealers).size, 5);
   wellFormed(logo(), 'logo');
+  wellFormed(boardArt(), 'home board');
+  for (const set of SETS) assert.ok(boardArt().includes(SET[set].name));
   assert.ok(logo().includes(GAME.title));
 });
 

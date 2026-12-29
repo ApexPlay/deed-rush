@@ -73,7 +73,7 @@ function fly(from, to, svg, ms = 260) {
   document.body.append(ghost);
   const frames = calm()
     ? [{ transform: at(b), opacity: 0 }, { transform: at(b), opacity: 1 }]
-    : [{ transform: at(a) }, { transform: at(b) }];
+    : [{ transform: at(a) }, { transform: `translate(${((a.left + a.width / 2) + (b.left + b.width / 2)) / 2 - w / 2}px, ${((a.top + a.height / 2) + (b.top + b.height / 2)) / 2 - hgt / 2 - 28}px) rotate(5deg) scale(1.12)` }, { transform: at(b) }];
   ghost.animate(frames, { duration: ms, easing: 'ease-out', fill: 'forwards' });
   return wait(ms).then(() => ghost.remove());
 }
@@ -93,7 +93,10 @@ const TRICK_SOUND = {
 function animate(root, ev, view) {
   const face = id => cardFace(id, { compact: true });
   switch (ev.e) {
-    case 'turn': if (ev.seat === view.you) play('turn'); return wait(0);
+    case 'turn':
+      if (ev.seat === view.you) play('turn');
+      glow(anchor(root, 'turn'), 'pulse', 420); // not awaited: the game does not wait for it
+      return wait(0);
     case 'draw': {
       play('draw');
       const to = ev.seat === view.you ? anchor(root, 'hand', `seat-${ev.seat}`) : seatSpot(root, ev.seat);
