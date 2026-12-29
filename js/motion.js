@@ -1,6 +1,6 @@
 // Event animation, log text and sound calls.
 import { SET, CARDS } from './cards.js';
-import { cardFace, cardBack } from './art.js';
+import { cardFace, cardBack, icon, setIcon } from './art.js';
 import { play } from './audio.js';
 
 const who = (view, seat) => view.seats[seat]?.name ?? 'Someone';
@@ -89,13 +89,36 @@ async function glow(el, cls, ms) {
   el.classList.remove(cls);
 }
 
+// A short, hard jolt for the thing that was just hit.
+function shake(el, px = 7) {
+  if (!el || calm()) return;
+  el.animate([0, -px, px, -px * .7, px * .5, -px * .25, 0].map(x => ({ translate: `${x}px 0`, rotate: `${x / 4}deg` })), { duration: 420 });
+}
+
+// The big moments: one flash and a stamped banner over the table. The log line already says it aloud.
+function moment(kind, art, title, line, colour, ms) {
+  const el = document.createElement('div');
+  el.className = `moment ${kind}`;
+  el.setAttribute('aria-hidden', 'true');
+  if (colour) el.style.setProperty('--set', colour);
+  el.innerHTML = `<div class="stampbox">${art}<b></b><span></span></div>`;
+  el.querySelector('b').textContent = title;
+  el.querySelector('span').textContent = line;
+  document.body.append(el);
+  shake(el.firstChild, 10);
+  return wait(ms).then(() => el.remove());
+}
+
 const TRICK_SOUND = {
   pinch: 'pinch', swap: 'swap', haul: 'haul', block: 'block', bill: 'bill', billall: 'bill', double: 'bill',
   levy: 'debt', debt: 'debt', restock: 'draw', boost: 'upgrade', luxury: 'upgrade',
 };
 
-function animate(root, ev, view) {
+function animate(root, ev, view, me) {
   const face = id => cardFace(id, { compact: true });
+  const n = s => (s === me ? 'You' : who(view, s));
+  const o = s => (s === me ? 'you' : who(view, s));
+  const s = (seat, one, you) => `${n(seat)} ${seat === me ? you : one}`;
   switch (ev.e) {
     case 'turn':
       if (ev.seat === view.you) play('turn');
@@ -117,10 +140,20 @@ function animate(root, ev, view) {
       return fly(cardSpot(root, ev.card) || seatSpot(root, ev.seat), bankSpot(root, ev.seat), face(ev.card));
     case 'trick':
       play(TRICK_SOUND[ev.key] || 'tap');
-      return fly(cardSpot(root, ev.card) || seatSpot(root, ev.seat), anchor(root, 'discard'), face(ev.card), 420);
+      {
+        const flight = fly(cardSpot(root, ev.card) || seatSpot(root, ev.seat), anchor(root, 'discard'), face(ev.card), 420);
+        if (ev.key !== 'haul') return flight;
+        shake(setSpot(root, ev.target, ev.set));
+        return Promise.all([flight, moment('threat', face(ev.card), 'Hostile Takeover!',
+          `${s(ev.seat, 'goes', 'go')} after ${ev.target === me ? 'your' : `${who(view, ev.target)}'s`} ${district(ev.set)}`, SET[ev.set]?.colour, 1000)]);
+      }
     case 'block':
       play('block');
-      return fly(cardSpot(root, ev.card) || seatSpot(root, ev.seat), anchor(root, 'discard'), face(ev.card), 420);
+      shake(root.querySelector('.centre'), 10);
+      return Promise.all([
+        fly(cardSpot(root, ev.card) || seatSpot(root, ev.seat), anchor(root, 'discard'), face(ev.card), 420),
+        moment('veto', icon('block'), 'Veto!', s(ev.seat, 'slams it down', 'slam it down'), null, 850),
+      ]);
     case 'pay':
       if (ev.cards.length) play('coin');
       return Promise.all(ev.cards.map(id => fly(seatSpot(root, ev.from), seatSpot(root, ev.to), face(id), 320)));
@@ -134,23 +167,36 @@ function animate(root, ev, view) {
         fly(seatSpot(root, ev.b), seatSpot(root, ev.a), face(ev.cardB), 420),
       ]);
     case 'haul':
-      play('haul');
+      play('seize');
+      shake(setSpot(root, ev.from, ev.set), 9);
       return Promise.all([
         glow(setSpot(root, ev.from, ev.set), 'sweep', 700),
         glow(setSpot(root, ev.to, ev.set), 'sweep', 700),
+        moment('seize', setIcon(ev.set), 'Set seized!', `${s(ev.to, 'takes', 'take')} ${district(ev.set)} from ${o(ev.from)}`, SET[ev.set].colour, 1150),
       ]);
     case 'upgrade': play('upgrade'); return glow(setSpot(root, ev.seat, ev.set), 'flare', 400);
-    case 'complete': play('complete'); return glow(setSpot(root, ev.seat, ev.set), 'flare', 500);
-    case 'broken': play('broken'); return glow(setSpot(root, ev.seat, ev.set), 'sweep', 400);
+    case 'complete':
+      play('complete');
+      shake(setSpot(root, ev.seat, ev.set), 5);
+      return Promise.all([
+        glow(setSpot(root, ev.seat, ev.set), 'flare', 500),
+        moment('won', icon('complete'), 'Set complete!', `${s(ev.seat, 'completes', 'complete')} ${district(ev.set)}`, SET[ev.set].colour, 950),
+      ]);
+    case 'broken':
+      play('broken');
+      shake(setSpot(root, ev.seat, ev.set));
+      return glow(setSpot(root, ev.seat, ev.set), 'sweep', 400);
     case 'win': play(view.you === -1 || ev.seat === view.you ? 'win' : 'lose'); return wait(300);
     default: return wait(0);
   }
 }
 
-export async function playEvents(root, events, view) {
+export async function playEvents(root, events, view, me = -1) {
   if (document.hidden) return;
   for (const ev of events) {
-    try { await animate(root, ev, view); }
+    // A set that arrives by takeover has just had its banner.
+    const said = ev.e === 'complete' && events.some(e => e.e === 'haul' && e.to === ev.seat && e.set === ev.set);
+    try { await animate(root, said ? { e: 'none' } : ev, view, me); }
     catch (err) { console.error(err); }
   }
 }

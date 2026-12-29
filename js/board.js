@@ -84,6 +84,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
       h('b.turn', null, view.phase === 'over' ? 'Game over' : turn),
       h('span.clock'),
       h('span.plays', { role: 'img', 'aria-label': `Plays left ${view.plays} of 3` }, 'Plays ', [1, 2, 3].map(n => h('i', { class: n <= view.plays ? 'on' : '' }))),
+      h('button.iconbtn.ask', { 'aria-label': 'Quick rules', title: 'Quick rules', onclick: quickRules }, '?'),
       h('button.iconbtn', {
         'aria-label': settings.sound ? 'Turn sound off' : 'Turn sound on',
         'aria-pressed': String(!settings.sound),
@@ -120,7 +121,12 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
   function miniSets(s) {
     return SETS.map(key => {
       const ids = shelfCards(view.shelves[s][key]);
-      return ids.length ? h('span.stack', { style: `--set:${SET[key].colour}` }, ids.map(id => cardEl(id, { compact: true }))) : null;
+      return ids.length ? h('span.stack', { style: `--set:${SET[key].colour}` }, ids.map(id => {
+        const c = CARDS[id], el = cardEl(id, { compact: true });
+        el.title = `${c.full}, ${c.value ? c.value + '◆' : 'no value'}`;
+        el.dataset.value = c.value ? `${c.value}◆` : '–';
+        return el;
+      })) : null;
     });
   }
 
@@ -232,6 +238,31 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
   }
 
   /* ---------- sheets ---------- */
+
+  // The edge cases people stop to argue about, short enough to read mid-turn.
+  function quickRules() {
+    const part = (title, lines) => [h('h3', null, title), h('ul', null, lines.map(t => h('li', null, t)))];
+    openSheet('Quick rules', h('div.rules.quick', null,
+      part('Your turn', ['Draw 2 (5 if your hand is empty), then play up to 3 cards.', 'Discard down to 7 at the end.']),
+      part('Paying', [
+        'Pay from your bank and table, never your hand. You pick the cards, in any order.',
+        'No change. You cannot add a card you do not need.',
+        'Short? Everything with a value goes. Money lands in their bank, deeds on their table.',
+        'The suggested payment spends bank first and full sets last.',
+      ]),
+      part('Wild deeds', [
+        'Split Deed: either of its two colours. Open Deed: any set.',
+        'Moving a wild on your turn is free.',
+        'An Open Deed has no value: it cannot be banked or used to pay, and alone it completes nothing.',
+      ]),
+      part('Stealing and blocking', [
+        'Single deeds can only be taken or swapped from unfinished sets.',
+        'Hostile Takeover takes a whole complete set. A Luxury Upgrade absorbs one.',
+        'Veto! costs no play and can itself be Vetoed.',
+      ]),
+      part('Rent', ['Each Double Rent costs one more play; two make rent 4 times as large.']),
+      h('button.btn', { onclick: showHelp }, 'Full rules')), {});
+  }
 
   function menu() {
     const close = openSheet('Menu', h('div.choices', null,
@@ -624,13 +655,16 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     render();
   }
 
+  // "You" only when one person reads this screen: online, or a single human at this device.
+  const reader = v => (!room && v.seats.filter(s => s.kind === 'human').length > 1 ? -1 : v.you);
+
   async function pump() {
     if (running) return;
     running = true;
     while (alive && queue.length) {
       if (queue.length > 3) queue.splice(0, queue.length - 1);
       const item = queue.shift();
-      if (cover.hidden) await playEvents(root, item.events, item.view);
+      if (cover.hidden) await playEvents(root, item.events, item.view, reader(item.view));
       if (!alive) break;
       apply(item.view);
       if (!queue.length) busy = false; // buttons stay locked until the new ones are drawn
@@ -650,9 +684,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     }
     clearTimeout(autoTimer);
     for (const ev of msg.events) {
-      // "You" only when one person reads this log: online, or a single human at this device.
-      const shared = !room && msg.view.seats.filter(s => s.kind === 'human').length > 1;
-      const line = describe(ev, msg.view, shared ? -1 : msg.view.you);
+      const line = describe(ev, msg.view, reader(msg.view));
       if (line) log.push(line);
     }
     deadlineAt = msg.view.deadline === null || msg.view.deadline === undefined ? null : Date.now() + msg.view.deadline;
@@ -692,7 +724,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     clearInterval(timer);
     document.removeEventListener('keydown', keys);
     closeSheets();
-    for (const g of document.querySelectorAll('.ghost')) g.remove();
+    for (const g of document.querySelectorAll('.ghost, .moment')) g.remove();
     root.className = '';
     root.replaceChildren();
   };

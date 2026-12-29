@@ -418,3 +418,38 @@ body { background: none; }
   .mine .seticon svg { width: 30px; height: 30px; }
   .mine .set .minis .card { width: 44px; }
 }
+
+/* Rivals' small cards: a shadow to lift them off the panel, and the value on hover (they can be taken as payment). */
+.rival .minis .card.mini { position: relative; border-radius: 4px; box-shadow: 0 2px 4px rgb(0 0 0 / .45); }
+@media (hover: hover) {
+  .rival .minis .card.mini:hover { z-index: 1; }
+  .rival .minis .card.mini:hover::after { content: attr(data-value); position: absolute; inset: auto 0 1px; border-radius: 3px; background: #2b2113; color: #fff; font: 700 .72rem/1.35 system-ui, sans-serif; text-align: center; }
+}
+
+.iconbtn.ask { font-weight: 800; font-size: 24px; }
+.quick h3 { margin: 10px 0 2px; font-size: 15px; }
+.quick ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.35; }
+.quick .btn { display: block; margin: 12px auto 0; }
+
+.moment { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; pointer-events: none; --hit: var(--set, var(--danger)); }
+.moment::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, transparent 20%, var(--hit) 130%); animation: flash .7s ease-out forwards; }
+.moment.threat::before, .moment.veto::before { --hit: var(--danger); }
+.stampbox { position: relative; display: grid; justify-items: center; gap: 4px; max-width: min(88vw, 420px); padding: 14px 26px; background: var(--card); color: var(--ink); border: 4px solid var(--ink); border-top: 16px solid var(--hit); border-radius: 16px; box-shadow: 0 12px 32px rgb(0 0 0 / .5); text-align: center; animation: stamp .3s ease-out; }
+.stampbox svg { width: 48px; height: 48px; }
+.moment.threat .stampbox svg { width: 72px; height: 100px; }
+.stampbox b { font-size: clamp(26px, 7vw, 40px); line-height: 1.05; text-transform: uppercase; }
+.stampbox span { font-size: 15px; }
+.moment.veto .stampbox { border-color: var(--danger); rotate: -4deg; }
+.moment.veto b { color: var(--danger); font-size: clamp(44px, 14vw, 72px); }
+@keyframes flash { 0% { opacity: 0; } 18% { opacity: .85; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .moment::before { display: none; }
+  .stampbox { animation: fade .3s; }
+}
+
+/* The ? button must not squeeze whose turn it is off a phone. */
+@media (max-width: 430px) {
+  .bar { gap: 4px; }
+  .bar .iconbtn { width: 40px; }
+  .bar .iconbtn.ask { width: 30px; }
+}
