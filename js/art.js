@@ -183,9 +183,9 @@ const label = (y, value, size, small) => text(113, y, value, size,
   small ? { fill: INK_SOFT, font: BODY, weight: 400, extra: fit(value, size, 162) } : { extra: fit(value, size, 162) });
 const frame = (fill, edge = INK) => rect(1.5, 1.5, 197, 277, 16, fill, 3, edge);
 // A small gold coin, the money mark beside an amount.
-const coinMark = (x, y, r) => circle(x, y, r, GLINT, 1.5) + circle(x, y, r * 0.55, 'none', 1);
+const coinMark = (x, y, r) => circle(x, y, r, GLINT, 1.5) + text(x, y + r * 0.53, '$', r * 1.5);
 function valueCoin(value, x = 166, y = 34, r = 21) {
-  return circle(x, y, r, GLINT) + circle(x, y, r - 4, 'none', 1.5) + text(x, y + r * 0.38, value, r * 1.1);
+  return circle(x, y, r, GLINT) + circle(x, y, r - 4, 'none', 1.5) + text(x, y + r * 0.35, `$${value}`, r * 0.95);
 }
 // The patterned cloth strip down the left edge, shared between the card's colours.
 function strip(sets) {
@@ -204,7 +204,7 @@ function tags(set, y, h) {
     return rect(x, y, w, h, 6, full ? c(set) : PAPER, 2) +
       rect(x + 3, y + 3, w - 6, h - 6, 4, full ? PAPER : 'none', 1, INK_SOFT).replace('/>', ' stroke-dasharray="3 3"/>') +
       text(x + w / 2, y + h * 0.42, `${i + 1}×`, 10, { fill: INK_SOFT }) +
-      text(x + w / 2 - 6, y + h - 7, fee, 15) + coinMark(x + w / 2 + (fee > 9 ? 11 : 7), y + h - 12, 5.5);
+      text(x + w / 2 - 7, y + h - 7, fee, 15) + coinMark(x + w / 2 + (fee > 9 ? 10 : 7), y + h - 12, 6.5);
   }).join('');
 }
 const pool = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#art-pool)"/>`;
@@ -262,7 +262,7 @@ function coinFace(card, compact) {
   return frame(CLOTH, PALE) + rect(12, 12, 176, 256, 10, 'none', 2, PALE).replace('/>', ' stroke-dasharray="6 6"/>') +
     circle(100, y, 78, GLINT, 4) + notches + circle(100, y, 50, LAMP) +
     circle(100, y - 35, 8, CLOTH) +
-    text(100, y + 24, card.value, 60) +
+    text(100, y + 22, `$${card.value}`, 52) +
     (compact ? '' : text(100, 248, card.name, 22, { fill: PALE }));
 }
 
