@@ -14,7 +14,9 @@ export function describe(ev, view) {
     case 'start': return `${n(ev.first)} starts.`;
     case 'turn': return `${n(ev.seat)}'s turn.`;
     case 'draw': return `${n(ev.seat)} draws ${ev.n} card${ev.n === 1 ? '' : 's'}.`;
-    case 'good': return `${n(ev.seat)} lays ${cardName(ev.card)} in ${district(ev.as)}.`;
+    case 'good': return cardName(ev.card) === district(ev.as)
+      ? `${n(ev.seat)} lays a ${district(ev.as)} deed.`
+      : `${n(ev.seat)} lays ${cardName(ev.card)} in ${district(ev.as)}.`;
     case 'purse': return `${n(ev.seat)} banks ${CARDS[ev.card].value}◆.`;
     case 'move': return `${n(ev.seat)} moves ${cardName(ev.card)} to ${district(ev.as)}.`;
     case 'trick': {

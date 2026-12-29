@@ -165,7 +165,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     const moves = legal.filter(a => a.t === 'move');
     mine.setAttribute('data-a', `seat-${s}`);
     mine.replaceChildren(
-      view.you < 0 ? h('h2', null, `${name(s)}'s table`) : null,
+      ...(view.you < 0 ? [h('h2', null, `${name(s)}'s table`)] : []),
       h('div.sets', null, SETS.map(key => {
         const info = shelfInfo(view, s, key);
         const shelf = view.shelves[s][key];
@@ -498,7 +498,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
       h('p', null, `Deck ${info.deck.length}, discard ${info.discard.length}, hands ${info.handCounts.join(' / ')}`),
       h('p', null, `Audit ${audit.ok ? 'ok' : 'FAILED'} (${audit.total}); missing ${audit.missing.join(',') || 'none'}; repeated ${audit.repeated.join(',') || 'none'}`),
       h('p', null, `Seed ${info.seed}, phase ${info.phase}, seq ${info.seq}`),
-      h('p', null, `Next: ${info.deck.slice(-5).reverse().map(id => `${id} ${CARDS[id].name}`).join(', ')}`),
+      h('p', null, `Next: ${info.deck.slice(0, 5).map(id => `${id} ${CARDS[id].name}`).join(', ')}`),
       h('div.row', null, cardSel, seatSel, h('button.btn.small', {
         onclick: () => {
           const res = dbg.give(Number(seatSel.value), Number(cardSel.value));
@@ -588,6 +588,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
       if (cover.hidden) await playEvents(root, item.events, item.view);
       if (!alive) break;
       apply(item.view);
+      if (!queue.length) busy = false; // buttons stay locked until the new ones are drawn
     }
     running = false;
     if (alive) { autoAccept(); finish(); }
@@ -595,8 +596,8 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
 
   const off = session.on(msg => {
     if (!alive) return;
-    busy = false;
     if (msg.type === 'refused') {
+      busy = false;
       toast(msg.error || 'That is not allowed.');
       play('error');
       if (msg.view) apply(msg.view);
