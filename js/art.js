@@ -23,44 +23,53 @@ const text = (x, y, value, size, { fill = INK, font = HEAD, weight = 700, anchor
   `fill="${fill}" text-anchor="${anchor}" style="font-variant-numeric:tabular-nums"${extra}>${esc(value)}</text>`;
 const at = (x, y, scale, body) => `<g transform="translate(${x} ${y}) scale(${scale})">${body}</g>`;
 
-// ---------- district emblems, drawn on a 48 x 48 grid ----------
+// ---------- city emblems, drawn on a 48 x 48 grid ----------
 const c = set => SET[set].colour;
 const GOODS = {
-  maps: () =>
-    shape('M5 11 17 6 31 11 43 6V37L31 42 17 37 5 42Z', c('maps')) +
-    line('M17 6V37M31 11V42', 2) +
-    line('M9 33C14 24 21 31 25 22S35 20 36 16', 2, PAPER) +
-    line('M34 14l5 5M39 14l-5 5', 2.5),
-  tea: () =>
-    shape('M24 42C9 36 7 18 13 6 29 9 38 24 24 42Z', c('tea')) +
-    shape('M24 42C27 28 33 20 43 19 44 31 37 40 24 42Z', c('tea')) +
-    line('M14 10C19 22 22 31 24 42M24 42C29 34 34 28 40 23', 2),
-  spice: () =>
-    shape('M10 22C8 34 11 43 24 43S40 34 38 22Z', PAPER) +
-    shape('M9 22C12 14 19 7 24 5 29 9 36 15 39 22Z', c('spice')) +
-    line('M8 22H40', 3) +
-    circle(20, 16, 1.5, INK, 1) + circle(27, 13, 1.5, INK, 1) + circle(29, 19, 1.5, INK, 1) +
-    line('M17 30c4 4 10 4 14 0', 2, c('spice')),
-  silk: () =>
-    shape('M8 12C18 6 30 6 40 12V34C30 28 18 28 8 34Z', c('silk')) +
-    shape('M8 34C18 28 30 28 40 34 36 40 40 42 44 43 30 46 16 42 8 34Z', c('silk')) +
-    line('M12 18c8-4 16-4 24 0M12 25c8-4 16-4 24 0', 2, PAPER),
-  books: () =>
-    rect(8, 31, 32, 10, 2, c('books')) + rect(11, 21, 30, 10, 2, PAPER) + rect(7, 11, 31, 10, 2, c('books')) +
-    line('M13 11v10M14 31v10M35 21v10', 2) + line('M19 16h12M21 36h13', 2, PAPER),
-  lamps: () =>
-    line('M24 3v6', 3) + shape('M15 9h18l-3 6H18Z', INK) +
-    shape('M18 15C8 20 8 33 18 38H30C40 33 40 20 30 15Z', c('lamps')) +
-    line('M24 15v23M19 16c-5 7-5 14 0 21M29 16c5 7 5 14 0 21', 1.5) +
-    shape('M18 38h12v4H18Z', INK) + line('M24 42v4', 2),
-  clocks: () =>
-    circle(13, 11, 6, c('clocks')) + circle(35, 11, 6, c('clocks')) +
-    line('M14 39l-5 6M34 39l5 6', 4) +
-    circle(24, 26, 17, c('clocks')) + circle(24, 26, 12, PAPER, 2) +
-    line('M24 18v8l6 4', 3) + circle(24, 26, 1.5, INK, 1),
-  gems: () =>
-    shape('M13 8H35L44 19 24 43 4 19Z', c('gems')) +
-    line('M4 19H44M13 8l5 11 6 24 6-24 5-11M18 19l6-11 6 11', 2)
+  maps: () => // San Diego: a sailboat in the bay
+    shape('M23 4V31H7C13 23 19 14 23 4Z', PAPER) +
+    shape('M27 11C33 17 38 24 40 31H27Z', c('maps')) +
+    shape('M5 34H43L37 42H11Z', c('maps')) +
+    line('M4 45c5-3 9-3 13 0s9 3 14 0 8-3 13 0', 2.5),
+  tea: () => // Seattle: a snowy mountain behind a fir
+    shape('M3 40 22 9 45 40Z', c('tea')) +
+    shape('M22 9 15 20 20 18 23 22 26 18 31 21Z', PAPER, 2) +
+    shape('M37 16 30 28H34L28 38H46L40 28H44Z', c('tea'), 2.5) +
+    line('M37 38v6M4 44H44', 3),
+  spice: () => // New Orleans: a fleur-de-lis
+    shape('M24 3C31 11 31 20 27 31H21C17 20 17 11 24 3Z', c('spice')) +
+    shape('M20 30C18 20 6 16 5 26 4 33 12 36 14 30 10 30 10 25 14 25 18 25 19 28 20 33Z', c('spice'), 2.5) +
+    shape('M28 30C30 20 42 16 43 26 44 33 36 36 34 30 38 30 38 25 34 25 30 25 29 28 28 33Z', c('spice'), 2.5) +
+    shape('M14 31H34V36H14Z', PAPER, 2.5) +
+    shape('M20 36H28L24 45Z', c('spice'), 2.5),
+  silk: () => // Los Angeles: a palm against the sunset
+    circle(34, 29, 10, c('silk')) +
+    shape('M14 43C18 34 19 25 18 17H23C24 27 23 35 20 43Z', PAPER, 2.5) +
+    shape('M20 16C14 9 7 10 4 17 10 15 15 16 20 16ZM20 16C18 7 24 3 31 5 26 8 23 11 20 16ZM20 16C27 10 35 12 37 19 31 17 26 16 20 16ZM20 16C12 17 9 22 10 28 13 22 16 19 20 16Z', c('silk'), 2.5) +
+    line('M5 43H43', 3),
+  books: () => // Boston: a lighthouse
+    shape('M17 18H31L35 42H13Z', PAPER) +
+    shape('M16 25H32L33 32H15Z', c('books'), 2) +
+    rect(19, 10, 10, 8, 1, GLINT, 2.5) +
+    shape('M16 10 24 3 32 10Z', c('books'), 2.5) +
+    line('M14 18H34M6 43H42', 3) + line('M14 13 5 10M34 13l9-3', 2.5),
+  lamps: () => // Philadelphia: the Liberty Bell
+    rect(9, 4, 30, 7, 2, INK_SOFT, 2.5) +
+    shape('M19 11H29C36 14 34 30 41 36H7C14 30 12 14 19 11Z', c('lamps')) +
+    rect(6, 36, 36, 5, 2, c('lamps'), 2.5) +
+    line('M28 39 24 31 28 27 25 21', 2.5) + circle(24, 44, 3, INK, 1),
+  clocks: () => // Chicago: the lakefront skyline
+    rect(5, 24, 11, 19, 1, PAPER, 2.5) +
+    rect(16, 12, 14, 31, 1, c('clocks'), 2.5) +
+    line('M20 12V4M26 12V7', 2.5) +
+    rect(30, 20, 13, 23, 1, c('clocks'), 2.5) +
+    line('M20 19h6M20 26h6M20 33h6M34 27h5M34 34h5M9 31h3M9 37h3', 2) +
+    line('M3 43H45', 3),
+  gems: () => // New York: the harbour torch
+    shape('M24 2C32 9 33 14 29 19H19C15 13 20 10 24 2Z', GLINT) +
+    shape('M13 19H35L32 26H16Z', c('gems')) +
+    shape('M18 26H30L27 45H21Z', c('gems')) +
+    line('M19 32H29M20 38H28M10 14 4 11M38 14l6-3', 2.5)
 };
 const good = set => GOODS[set]();
 
@@ -230,7 +239,7 @@ function coinFace(card, compact) {
     const turn = (i / 16) * Math.PI * 2;
     return circle(+(100 + Math.cos(turn) * 66).toFixed(1), +(y + Math.sin(turn) * 66).toFixed(1), 4, PAPER, 2);
   }).join('');
-  return frame(CLOTH) + rect(12, 12, 176, 256, 10, 'none', 2, PALE).replace('/>', ' stroke-dasharray="6 6"/>') +
+  return frame(CLOTH, PALE) + rect(12, 12, 176, 256, 10, 'none', 2, PALE).replace('/>', ' stroke-dasharray="6 6"/>') +
     circle(100, y, 78, GLINT, 4) + notches + circle(100, y, 50, LAMP) +
     circle(100, y - 35, 8, CLOTH) +
     text(100, y + 24, card.value, 60) + text(100, y + 45, '◆', 18) +
@@ -247,19 +256,20 @@ function wrap(value, width) {
   return lines;
 }
 
-// Dark face with a torn poster.
+// Plum face with a torn poster.
+const DUSK = '#3A2C52';
 const POSTER = 'M22 56 40 50 58 57 80 49 103 56 128 48 150 55 178 50 174 76 180 98 174 124 181 150 175 170 154 165 132 173 108 166 84 174 60 166 40 172 20 167 25 142 19 118 26 92Z';
 function trickFace(card, compact) {
   const emblem = EMBLEMS[card.key]();
   const poster = shape(POSTER, CLOTH, 3, PALE);
   if (compact) {
-    return frame(NIGHT) + `<g transform="translate(0 40)">${poster}</g>` + at(40, 92, 1.25, emblem) +
+    return frame(DUSK, GLINT) + `<g transform="translate(0 40)">${poster}</g>` + at(40, 92, 1.25, emblem) +
       valueCoin(card.value, 156, 44, 32);
   }
-  return frame(NIGHT) + poster + at(52, 63, 1, emblem) +
-    text(14, 36, card.name, 18, { fill: PAPER, anchor: 'start', extra: card.name.length > 13 ? ' textLength="126" lengthAdjust="spacingAndGlyphs"' : '' }) +
+  return frame(DUSK, GLINT) + poster + at(52, 63, 1, emblem) +
+    text(14, 36, card.name, 20, { fill: PAPER, anchor: 'start', extra: card.name.length > 11 ? ' textLength="126" lengthAdjust="spacingAndGlyphs"' : '' }) +
     valueCoin(card.value, 170, 30, 19) +
-    wrap(card.text, 25).map((row, i) => text(100, 201 + i * 19, row, 14.5, { fill: PALE, font: BODY, weight: 400 })).join('');
+    wrap(card.text, 22).map((row, i) => text(100, 201 + i * 19, row, 16, { fill: PALE, font: BODY, weight: 400 })).join('');
 }
 
 const FACES = { good: goodFace, mixed: mixedFace, joker: jokerFace, coin: coinFace, trick: trickFace };

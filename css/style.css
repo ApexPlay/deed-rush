@@ -89,7 +89,9 @@ input[type=checkbox] { width: 24px; height: 24px; min-height: 0; }
 /* table */
 .table { padding: 0 8px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .bar { height: 44px; display: flex; align-items: center; gap: 8px; }
-.turn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--head); }
+.turn { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: var(--head); font-size: 17px; }
+.bar.you { background: var(--glint); color: var(--ink); border-radius: 0 0 12px 12px; }
+.bar.you .clock.low { color: var(--danger); }
 .plays, .clock { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .clock.low { color: var(--go); font-weight: bold; }
 .iconbtn { width: 44px; height: 44px; flex: none; background: transparent; border: 0; font-size: 20px; }
@@ -100,13 +102,13 @@ input[type=checkbox] { width: 24px; height: 24px; min-height: 0; }
 .who { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who .avatar svg { width: 24px; height: 24px; }
-.stats { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.stats { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: 14px; font-variant-numeric: tabular-nums; }
 .money { background: var(--glint); color: var(--ink); border-radius: 6px; padding: 0 4px; }
 .pips { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; }
 .pip { display: flex; flex-direction: column; align-items: center; background: var(--set); color: var(--ink); border-radius: 4px; font-size: 12px; line-height: 1.2; border: 2px solid transparent; }
 .pip .ico svg { width: 100%; max-width: 16px; height: auto; }
 .pip i { font-style: normal; font-weight: bold; }
-.pip.empty { opacity: .35; }
+.pip.empty { opacity: .45; }
 .pip.done { border-color: #fff; box-shadow: 0 0 0 2px var(--ok); }
 .minis { display: none; }
 
@@ -119,9 +121,9 @@ input[type=checkbox] { width: 24px; height: 24px; min-height: 0; }
 .sets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 .set { display: flex; flex-direction: column; background: var(--cloth); border-radius: 12px; border: 3px solid transparent; border-top: 8px solid var(--set); min-width: 0; }
 .set.done { border-color: var(--ok); border-top-color: var(--set); box-shadow: inset 0 0 0 2px var(--pale); }
-.set.empty .setmain { opacity: .55; }
+.set.empty .setmain { opacity: .8; }
 .setmain { flex: 1; background: transparent; border: 0; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; min-height: 76px; font-size: 12px; line-height: 1.2; }
-.seticon svg { width: 26px; height: 26px; }
+.seticon svg { width: 30px; height: 30px; }
 .setname { text-align: center; overflow-wrap: anywhere; font-family: var(--head); }
 .count { font-weight: bold; font-variant-numeric: tabular-nums; }
 .count.ok { background: var(--ok); color: #fff; border-radius: 6px; padding: 0 3px; }
@@ -129,7 +131,11 @@ input[type=checkbox] { width: 24px; height: 24px; min-height: 0; }
 .ups .ico svg { width: 18px; height: 18px; }
 .needs { color: var(--glint); text-align: center; }
 .flip { min-height: 44px; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; font-size: 11px; padding: 0 2px; }
-.bank { margin-top: 6px; min-height: 44px; width: 100%; background: var(--glint); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; font-variant-numeric: tabular-nums; }
+.bank { min-height: 44px; width: 100%; background: var(--glint); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; font-variant-numeric: tabular-nums; }
+
+.mine { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; }
+.mine > h2, .mine > .sets { grid-column: 1 / -1; }
+.goal { margin: 0; padding: 0 12px; display: flex; align-items: center; gap: 6px; background: var(--cloth); border-radius: 12px; font-size: 16px; }
 
 .dock { display: flex; flex-direction: column; gap: 8px; text-align: center; min-width: 0; }
 .dock.rise { background: var(--card); color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; padding: 8px; animation: rise .26s ease-out; }
@@ -140,8 +146,8 @@ input[type=checkbox] { width: 24px; height: 24px; min-height: 0; }
 .story { display: flex; gap: 8px; align-items: center; justify-content: center; }
 .paygroup h3 { margin: 0 0 4px; }
 .sum { margin: 0; font-weight: bold; font-variant-numeric: tabular-nums; }
-.hand { display: flex; overflow-x: auto; overflow-y: hidden; padding: 14px 8px 8px; min-width: 0; }
-.hand .card { margin-left: -18px; transition: transform .15s ease-out; }
+.hand { --cw: 96px; --lap: 4px; display: flex; overflow-x: auto; overflow-y: hidden; padding: 14px 8px 6px; min-width: 0; }
+.hand .card { margin-left: max(var(--lap), min(6px, (100% - var(--n, 1) * var(--cw)) / max(1, var(--n, 1) - 1))); transition: transform .15s ease-out; }
 .hand .card:first-child { margin-left: auto; }
 .hand .card:last-child { margin-right: auto; }
 .hand .card:hover, .hand .card:focus-visible { transform: translateY(-10px); position: relative; z-index: 1; }
@@ -160,6 +166,11 @@ input[type=checkbox] { width: 24px; height: 24px; min-height: 0; }
 .cover { position: fixed; inset: 0; z-index: 35; background: var(--night); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; }
 .logcol { display: none; }
 
+@media (max-width: 999px) {
+  .table { gap: 6px; }
+  .rival:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
 @media (min-width: 1000px) {
   :root { --cw: 96px; }
   .board { display: grid; grid-template-columns: minmax(0, 1fr) 260px; min-height: 100vh; }
@@ -169,15 +180,28 @@ input[type=checkbox] { width: 24px; height: 24px; min-height: 0; }
   .minis .card.mini { width: 30px; }
   .stack { display: inline-flex; border-bottom: 4px solid var(--set); }
   .stack .card + .card { margin-left: -18px; }
-  .middle { align-self: center; width: min(640px, 100%); }
+  .middle { align-self: center; width: min(640px, 100%); gap: 16px; border-radius: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='64'%3E%3Cpath fill='%2321434A' d='M0 64V40H24V26H46V40H58V14H66V6H70V14H78V46H98V30H128V50H146V20L160 10L174 20V44H196V34H222V16H240V48H262V28H290V42H320V64Z'/%3E%3Cpath fill='%23F2C14E' opacity='.55' d='M30 32h4v4h-4zM62 22h4v4h-4zM70 34h4v4h-4zM106 38h4v4h-4zM116 46h4v4h-4zM156 26h4v4h-4zM164 38h4v4h-4zM206 42h4v4h-4zM228 24h4v4h-4zM270 36h4v4h-4zM280 48h4v4h-4z'/%3E%3C/svg%3E") repeat-x bottom center; }
   .pile .card { width: 64px; }
   .sets { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .logcol { display: block; position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--cloth); padding: 8px 12px; font-size: 13px; }
   .logcol ol { padding-left: 0; list-style: none; }
   .logcol li { padding: 4px 0; border-bottom: 1px solid var(--night); }
-  .logline { visibility: hidden; }
-  .hand .card:hover { transform: translateY(-14px) scale(1.5); transform-origin: bottom center; z-index: 2; }
-  .hand { padding-top: 84px; }
+  .logline { display: none; }
+  .hand { --cw: 150px; --lap: -40px; }
+  .mine { grid-template-columns: minmax(0, 1fr) 124px; grid-template-rows: auto 1fr; }
+  .mine > .sets { grid-column: 1; grid-row: 1 / 3; }
+  .goal { grid-column: 2; justify-content: center; min-height: 36px; }
+  .bank { grid-column: 2; }
+  .bank b, .bank span { display: block; }
+  .bank b { font-size: 18px; }
+  .mine > h2 ~ .sets { grid-row: 2 / 4; }
+  .dock { margin-top: auto; position: sticky; bottom: 0; z-index: 3; background: var(--night); }
+  .who b { font-size: 17px; }
+  .stats { font-size: 15px; }
+  .pip { font-size: 14px; }
+  .pip .ico svg { max-width: 22px; }
+  .seticon svg { width: 36px; height: 36px; }
+  .setmain { font-size: 13px; }
 }
 
 /* short laptop screens: keep the whole hand on screen */
@@ -186,8 +210,7 @@ input[type=checkbox] { width: 24px; height: 24px; min-height: 0; }
   .table { gap: 6px; padding-bottom: 4px; }
   .pile .card { width: 48px; }
   .setmain { min-height: 64px; }
-  .hand { padding-top: 40px; }
-  .hand .card:hover { transform: translateY(-10px) scale(1.2); }
+  .hand { --cw: 128px; }
 }
 
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }

@@ -248,9 +248,9 @@ Sounds: draw, place, coin, pinch, swap, haul, block, bill, debt, upgrade, comple
 3. Middle strip: deck with count, discard pile (tap to see it all, last on top), one-line log (tap for full log).
 4. Your area: eight sets in two rows of four, each with icon, "2/3" or a Complete mark, rent, upgrades. Below: bank total, tap to open.
 5. Prompt line and buttons: End turn, large; it glows at 0 plays.
-6. Hand: overlapping fan, sideways scroll inside itself. Tap lifts a card and opens the action sheet: large card, text, its legal choices ("Add to Seattle", "Bank as 3◆", "Use").
+6. Hand: large cards that sit side by side and overlap only when the hand is full, sideways scroll inside itself. Tap lifts a card and opens the action sheet: large card, text, its legal choices ("Add to Seattle", "Bank as 3◆", "Use").
 
-**Laptop, 1000px and up:** rivals across the top with real mini cards, middle row centred, your area below it, hand along the bottom, log in a 260px right column. Cards 96px wide, hover lifts and shows the card large. Keys: 1-9 choose card, Enter confirm, E end turn, Esc cancel.
+**Laptop, 1000px and up:** rivals across the top with real mini cards, middle row centred, your area below it, hand along the bottom, log in a 260px right column. Hand cards are up to 150px wide (128px on short screens) so they read without hovering; the hand stays pinned to the bottom. Action cards are plum (#3A2C52) with a gold edge. Keys: 1-9 choose card, Enter confirm, E end turn, Esc cancel.
 
 **Drawing:** tap the deck or the Draw 2 button.
 **Wild deeds:** a set holding one shows "Flip wild"; it lists the legal districts for each and sends `move`.

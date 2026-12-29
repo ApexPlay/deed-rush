@@ -71,6 +71,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
   }
 
   function renderBar() {
+    bar.classList.toggle('you', view.turn === view.you && view.phase !== 'over');
     const turn = view.turn === view.you ? 'Your turn' : `${name(view.turn)}'s turn`;
     bar.replaceChildren(
       h('button.iconbtn', { 'aria-label': 'Menu', onclick: menu }, art(icon('menu'))),
@@ -129,14 +130,14 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
       h('span.stats', null,
         h('span', null, `Hand ${view.handCounts[s]}`),
         h('span.money', { 'data-a': `bank-${s}` }, `${total(view.purses[s])}◆`),
-        h('span', null, `Sets ${view.complete[s]}`)),
+        h('span', null, `Sets ${view.complete[s]}/3`)),
       note ? h('small', null, note) : null,
       h('span.pips', null, SETS.map(key => {
         const info = shelfInfo(view, s, key);
         return h('span.pip', {
           'data-a': `set-${s}-${key}`, style: `--set:${SET[key].colour}`, title: `${SET[key].name} ${info.count}/${info.size}`,
           class: (info.count ? '' : 'empty') + (info.complete ? ' done' : ''),
-        }, art(setIcon(key)), h('i', null, info.count));
+        }, art(setIcon(key)), h('i', null, info.count || '·'));
       })),
       h('span.minis', null, miniSets(s)));
     }));
@@ -190,6 +191,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
         h('span.minis', null, shelfCards(shelf).map(id => cardEl(id, { compact: true })))),
         wild ? h('button.flip', { onclick: () => flipSheet(key) }, art(icon('flip')), 'Flip wild') : null);
       })),
+      h('p.goal', null, h('span', null, 'Sets '), h('b', null, `${view.complete[s]}/3`)),
       h('button.bank', { 'data-a': `bank-${s}`, onclick: () => bankSheet(s) },
         h('b', null, `Bank ${total(view.purses[s])}◆`), h('span', null, ` ${view.purses[s].length} cards`)));
   }
@@ -464,6 +466,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     hand.hidden = !showHand || view.you < 0;
     const scroll = hand.scrollLeft;
     const need = mode === 'discard';
+    hand.style.setProperty('--n', view.hand.length);
     hand.replaceChildren(...view.hand.map(id => cardEl(id, {
       cls: need && chosen.has(id) ? 'chosen' : '',
       onclick: () => {
