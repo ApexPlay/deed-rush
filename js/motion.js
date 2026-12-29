@@ -103,7 +103,7 @@ function moment(kind, art, title, line, colour, ms) {
   if (colour) el.style.setProperty('--set', colour);
   el.innerHTML = `<div class="stampbox">${art}<b></b><span></span></div>`;
   el.querySelector('b').textContent = title;
-  el.querySelector('span').textContent = line;
+  el.querySelector('span').textContent = line.replaceAll('◆', ' coins');
   document.body.append(el);
   shake(el.firstChild, 10);
   return wait(ms).then(() => el.remove());

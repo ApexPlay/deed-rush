@@ -8,6 +8,11 @@ import { settings, saveSettings, loadSolo } from './store.js';
 /* ---------- helpers ---------- */
 
 // h('button.btn.go', {onclick}, 'text'). Strings become text nodes; only `html` (art) is parsed.
+// Money is written ◆ in the game's strings and drawn as a gold coin on screen.
+export const withCoins = text => String(text).split('◆').flatMap((part, i) =>
+  i ? [Object.assign(document.createElement('i'), { className: 'coin', title: 'coins' }), part] : [part]);
+const spoken = text => String(text).replace(/(\d+)◆/g, (_, n) => `${n} ${n === '1' ? 'coin' : 'coins'}`).replaceAll('◆', ' coins');
+
 export function h(spec, props, ...kids) {
   const [tag, ...classes] = spec.split('.');
   const el = document.createElement(tag || 'div');
@@ -18,9 +23,15 @@ export function h(spec, props, ...kids) {
     if (k === 'html') el.innerHTML = v;
     else if (k === 'class') el.className += ' ' + v;
     else if (k.startsWith('on')) el[k] = v;
-    else el.setAttribute(k, v === true ? '' : v);
+    else el.setAttribute(k, v === true ? '' : spoken(v));
   }
-  el.append(...kids.flat(Infinity).filter(x => x !== null && x !== undefined && x !== false));
+  el.append(...kids.flat(Infinity).filter(x => x !== null && x !== undefined && x !== false)
+    .map(x => {
+      if (typeof x !== 'string' || !x.includes('◆')) return x;
+      const amount = document.createElement('span');   // one box, so flex gaps don't split it
+      amount.append(...withCoins(x));
+      return amount;
+    }));
   return el;
 }
 export const art = (svg, cls = 'ico') => h('span.' + cls, { html: svg, 'aria-hidden': 'true' });
@@ -46,7 +57,7 @@ export const total = ids => ids.reduce((sum, id) => sum + CARDS[id].value, 0);
 let toastTimer = 0;
 export function toast(text) {
   const box = document.getElementById('toast');
-  box.textContent = text;
+  box.replaceChildren(...withCoins(text));
   box.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => box.classList.remove('show'), 3200);

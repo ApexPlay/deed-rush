@@ -424,7 +424,11 @@ body { background: none; }
 @media (hover: hover) {
   .rival .minis .card.mini:hover { z-index: 1; }
   .rival .minis .card.mini:hover::after { content: attr(data-value); position: absolute; inset: auto 0 1px; border-radius: 3px; background: #2b2113; color: #fff; font: 700 .72rem/1.35 system-ui, sans-serif; text-align: center; }
+  .rival .minis .card.mini:hover::after { color: var(--glint); }
 }
+
+/* The money mark: a small gold coin beside an amount. */
+.coin { display: inline-block; width: .82em; height: .82em; margin-left: .12em; vertical-align: -.06em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1b0, #f3c74f 55%, #c98f1d); box-shadow: inset 0 0 0 1px #6b4a0c, inset 0 0 0 .2em rgb(255 255 255 / .25); }
 
 .iconbtn.ask { font-weight: 800; font-size: 24px; }
 .quick h3 { margin: 10px 0 2px; font-size: 15px; }

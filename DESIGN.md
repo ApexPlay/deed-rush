@@ -12,7 +12,7 @@ Section 11 lists the changes from revision 2. Section 12 lists the edge cases se
 
 | Shown to players | In code | Meaning |
 |---|---|---|
-| ◆ | value | Unit of money ("5◆") |
+| ◆ | value | Unit of money, written "5◆" in strings and drawn as a gold coin |
 | Bank | purse | Your face-up money. Bank cards never return to your hand |
 | Set | shelf | Your deeds of one district, or Airports, or Utilities. One of each per player |
 | Complete | complete | A set holding at least its full size, with at least one card that is not an Open Deed |

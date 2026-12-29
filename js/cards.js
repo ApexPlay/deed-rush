@@ -78,7 +78,7 @@ function build() {
   for (let i = 0; i < 3; i++)
     add('joker', 'joker', 'Open Deed', 'Any set. It cannot be banked or used to pay.', 0, [...SETS]);
   for (const [value, copies] of COINS)
-    for (let i = 0; i < copies; i++) add('coin', 'coin', `${value}◆ Coin`, `Bank it: ${value}◆.`, value, []);
+    for (let i = 0; i < copies; i++) add('coin', 'coin', `${value} Coin`, `Bank it: ${value}◆.`, value, []);
   for (const [key, name, value, copies, text] of TRICKS)
     for (let i = 0; i < copies; i++) add('trick', key, name, text, value, []);
   return Object.freeze(out);

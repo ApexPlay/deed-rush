@@ -5,7 +5,7 @@ import { setIcon, icon, avatar, cardBack } from './art.js';
 import { play, setAudio } from './audio.js';
 import { settings, saveSettings } from './store.js';
 import { playEvents, describe } from './motion.js';
-import { h, art, cardEl, total, toast, openSheet, closeSheets, sheetOpen, showHelp, showSettings, showEnd } from './screens.js';
+import { withCoins, h, art, cardEl, total, toast, openSheet, closeSheets, sheetOpen, showHelp, showSettings, showEnd } from './screens.js';
 
 // Order in which the choices of each action card are asked.
 const ORDER = {
@@ -123,8 +123,8 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
       const ids = shelfCards(view.shelves[s][key]);
       return ids.length ? h('span.stack', { style: `--set:${SET[key].colour}` }, ids.map(id => {
         const c = CARDS[id], el = cardEl(id, { compact: true });
-        el.title = `${c.full}, ${c.value ? c.value + '◆' : 'no value'}`;
-        el.dataset.value = c.value ? `${c.value}◆` : '–';
+        el.title = `${c.full}, ${c.value ? c.value + ' coins' : 'no value'}`;
+        el.dataset.value = c.value || '–';
         return el;
       })) : null;
     });
@@ -196,8 +196,8 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     let last = log[log.length - 1] || 'The log starts here.';
     // A new turn says nothing the bar doesn't, so say what the table is waiting for.
     if (/ (turn|starts?)\.$/.test(last) && view.phase !== 'over') last = awaiting();
-    logLine.textContent = last;
-    logLine.setAttribute('aria-label', `Latest: ${last} Open the full log`);
+    logLine.replaceChildren(...withCoins(last));
+    logLine.setAttribute('aria-label', `Latest: ${last.replaceAll('◆', ' coins')} Open the full log`);
   }
 
   /* ---------- your area ---------- */
