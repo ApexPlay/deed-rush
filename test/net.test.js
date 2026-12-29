@@ -171,7 +171,7 @@ test('three guests join, a fifth is refused, and the game starts for everyone', 
     assert.equal(p.session.handover, null);
     assert.equal(p.session.debug, null);
     assert.equal(typeof p.session.ready, 'function');
-    assert.equal(viewOf(p).v, 3);
+    assert.equal(viewOf(p).v, 4);
     assert.equal(viewOf(p).hand.length, 5);
   }
   checkPrivacy(t);
@@ -201,13 +201,13 @@ test('turns are relayed, views stay private and a stale seq is refused', async (
 test('bad messages are dropped and twenty of them close the link', async () => {
   const t = await setup(false);
   const old = t.net.raw(t.code);
-  old.send({ t: 'hello', proto: 2, key: 'a'.repeat(32), name: 'Old' });
+  old.send({ t: 'hello', proto: 3, key: 'a'.repeat(32), name: 'Old' });
   await tick();
   assert.deepEqual(old.got, [{ t: 'old' }]);
 
   const junk = t.net.raw(t.code);
   const bad = ['{', 'null', '[]', { t: 'nope' }, { t: 'act', game: 1, seq: 0, action: { t: 'draw' } },
-    { t: 'hello', proto: 3, key: 'short' }, 'x'.repeat(70000)];
+    { t: 'hello', proto: 4, key: 'short' }, 'x'.repeat(70000)];
   for (let i = 0; i < 19; i++) junk.send(bad[i % bad.length]);
   await tick();
   assert.equal(junk.closed(), false);
@@ -221,7 +221,7 @@ test('actions are checked field by field, with double as a short array and place
   const t = await setup(false);
   t.host.room.setSeat(3, { kind: 'open' });
   const spy = t.net.raw(t.code);
-  spy.send({ t: 'hello', proto: 3, key: 'b'.repeat(32), name: 'Spy' });
+  spy.send({ t: 'hello', proto: 4, key: 'b'.repeat(32), name: 'Spy' });
   await tick();
   t.host.room.start();
   await tick();
@@ -231,10 +231,10 @@ test('actions are checked field by field, with double as a short array and place
     await tick();
     return spy.got.some(m => m.t === 'no');
   };
-  assert.equal(await say({ t: 'place', card: 32, as: 'tea' }), true);
-  assert.equal(await say({ t: 'trick', card: 83, target: 0, set: 'tea', double: [95, 96] }), true);
-  for (const action of [{ t: 'trick', card: 83, double: 95 }, { t: 'trick', card: 83, double: [95, 96, 97] },
-    { t: 'trick', card: 83, double: [200] }, { t: 'trick', card: 83, double: null }, { t: 'box' }]) {
+  assert.equal(await say({ t: 'place', card: 43, as: 'tea' }), true);
+  assert.equal(await say({ t: 'trick', card: 94, target: 0, set: 'tea', double: [106, 107] }), true);
+  for (const action of [{ t: 'trick', card: 94, double: 106 }, { t: 'trick', card: 94, double: [106, 107, 108] },
+    { t: 'trick', card: 94, double: [200] }, { t: 'trick', card: 94, double: null }, { t: 'box' }]) {
     assert.equal(await say(action), false, JSON.stringify(action));
   }
 });

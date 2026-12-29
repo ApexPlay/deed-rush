@@ -3,7 +3,7 @@
 
 import { CARDS, SETS, SET } from './cards.js';
 
-const DECK_SIZE = 112;
+const DECK_SIZE = CARDS.length;
 const HAND_LIMIT = 7;
 const PLAYS = 3;
 const GOAL = 3;
@@ -129,9 +129,9 @@ function trickError(s, hand, seat, a) {
     case 'restock':
       return (s.deck ? s.deck.length : s.deckCount) + s.discard.length > 0 ? null : 'nothing left to draw';
     case 'boost':
-      return mine() && complete(mine(), a.set) && mine().boost === null ? null : 'choose a complete set without a Boost';
+      return mine() && !SET[a.set]?.plain && complete(mine(), a.set) && mine().boost === null ? null : 'choose a complete city set without a Boost';
     case 'luxury':
-      return mine() && complete(mine(), a.set) && mine().boost !== null && mine().luxury === null
+      return mine() && !SET[a.set]?.plain && complete(mine(), a.set) && mine().boost !== null && mine().luxury === null
         ? null : 'choose a set with a Boost';
     case 'block': return 'Veto! only answers an action';
     case 'double': return 'Double Rent only goes with a rent card';
@@ -217,7 +217,7 @@ const copyPending = p => p && { ...p, queue: p.queue.slice(), double: p.double.s
 
 function common(s) {
   return {
-    v: 3,
+    v: 4,
     seq: s.seq,
     seats: s.seats.map(x => ({ ...x })),
     purses: s.purses.map(x => x.slice()),
@@ -647,7 +647,7 @@ export function newGame({ seats, seed }) {
   if (!Array.isArray(seats) || seats.length < 2 || seats.length > 5) throw new Error('2 to 5 seats');
   const n = seats.length;
   const s = {
-    v: 3, seq: 0, rng: seed >>> 0,
+    v: 4, seq: 0, rng: seed >>> 0,
     seats: seats.map(x => ({
       name: String(x.name ?? ''),
       kind: x.kind === 'bot' ? 'bot' : 'human',

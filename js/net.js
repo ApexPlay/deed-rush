@@ -1,10 +1,10 @@
 // Online rooms: the host runs the game and sends each guest only their own view.
 // No DOM and no PeerJS here: the transport (peer.js, or a test double) hands strings in and out.
-import { GAME, SETS } from './cards.js';
+import { GAME, SETS, CARDS } from './cards.js';
 import { eventsFor } from './rules.js';
 import { createTable } from './table.js';
 
-const PROTO = 3;
+const PROTO = 4;
 const SAVE = GAME.id + '-room';
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const CODE = new RegExp('^[' + ALPHABET + ']{6}$');
@@ -98,7 +98,8 @@ function parse(text) {
 function cleanAction(a) {
   if (!isObject(a) || !ACTIONS.includes(a.t)) return null;
   const out = { t: a.t };
-  const ranges = { card: [0, 111], target: [0, 4], take: [0, 111], give: [0, 111] };
+  const last = CARDS.length - 1;
+  const ranges = { card: [0, last], target: [0, 4], take: [0, last], give: [0, last] };
   for (const [name, [lo, hi]] of Object.entries(ranges)) {
     if (a[name] === undefined) continue;
     if (a[name] !== null && !int(a[name], lo, hi)) return null;
@@ -110,11 +111,11 @@ function cleanAction(a) {
     out[name] = a[name];
   }
   if (a.cards !== undefined) {
-    if (!Array.isArray(a.cards) || a.cards.length > 112 || !a.cards.every(v => int(v, 0, 111))) return null;
+    if (!Array.isArray(a.cards) || a.cards.length > CARDS.length || !a.cards.every(v => int(v, 0, last))) return null;
     out.cards = a.cards.slice();
   }
   if (a.double !== undefined) {
-    if (!Array.isArray(a.double) || a.double.length > 2 || !a.double.every(v => int(v, 0, 111))) return null;
+    if (!Array.isArray(a.double) || a.double.length > 2 || !a.double.every(v => int(v, 0, last))) return null;
     out.double = a.double.slice();
   }
   return out;
@@ -417,7 +418,7 @@ function cleanLobby(l) {
   };
 }
 function goodView(v) {
-  return isObject(v) && v.v === 3 && int(v.you, 0, 4) && Number.isInteger(v.seq) &&
+  return isObject(v) && v.v === 4 && int(v.you, 0, 4) && Number.isInteger(v.seq) &&
     Array.isArray(v.hand) && Array.isArray(v.seats);
 }
 

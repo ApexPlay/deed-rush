@@ -69,7 +69,18 @@ const GOODS = {
     shape('M24 2C32 9 33 14 29 19H19C15 13 20 10 24 2Z', GLINT) +
     shape('M13 19H35L32 26H16Z', c('gems')) +
     shape('M18 26H30L27 45H21Z', c('gems')) +
-    line('M19 32H29M20 38H28M10 14 4 11M38 14l6-3', 2.5)
+    line('M19 32H29M20 38H28M10 14 4 11M38 14l6-3', 2.5),
+  planes: () => // Airports: a plane climbing over the control tower
+    shape('M6 28H20L18 34H8Z', c('planes'), 2.5) +
+    rect(10, 29.5, 6, 3, 0.5, GLINT, 1) +
+    shape('M10 34H16L17 44H9Z', PAPER, 2.5) +
+    line('M13 28V23M4 44H44', 3) +
+    shape('M42 6C45 8 43 12 39 14L34 17 35 31 30 33 27 21 20 25 20 30 17 31 16 24 11 20 14 18 19 20 25 16 16 8 20 5 32 11 37 8C39 6 41 5 42 6Z', c('planes'), 2.5),
+  power: () => // Utilities: a water tower
+    line('M16 30 10 44M32 30 38 44M24 30V44M13 38H35M6 45H42', 3) +
+    shape('M11 14H37V28C33 32 15 32 11 28Z', c('power')) +
+    shape('M9 14 24 4 39 14Z', c('power'), 2.5) +
+    shape('M26 15 19 23H23L21 29 29 20H25Z', PAPER, 1.5)
 };
 const good = set => GOODS[set]();
 
@@ -82,7 +93,9 @@ const CLOTHS = {
   books: [16, `<rect x="2" y="0" width="3" height="16" fill="${INK}"/><rect x="10" y="0" width="1.5" height="16" fill="${INK}"/>`],
   lamps: [22, circle(11, 11, 4, PAPER, 1.5) + circle(11, 11, 9, 'none', 1)],
   clocks: [18, shape('M0 12 4.5 6 9 12 13.5 6 18 12', 'none', 2)],
-  gems: [20, line('M10 0 20 10 10 20 0 10ZM0 0l20 20M20 0 0 20', 1)]
+  gems: [20, line('M10 0 20 10 10 20 0 10ZM0 0l20 20M20 0 0 20', 1)],
+  planes: [20, line('M3 9 9 3M13 19 19 13', 2)],
+  power: [20, line('M4 16V10Q4 4 10 4H16M2 13H6M13 2V6', 3)]
 };
 const KNOT =
   line('M0 20C0 9 9 0 20 0S40 9 40 20 31 40 20 40 0 31 0 20Z', 3, '#2F6282') +
@@ -161,7 +174,9 @@ const EMBLEMS = {
 };
 
 // ---------- card parts ----------
-// Squeeze a line that would otherwise run past its space (district names are long).
+const SHORTER = { Street: 'St', Avenue: 'Ave', Boulevard: 'Blvd', Drive: 'Dr' };
+const abbreviate = street => street.replace(/\b(Street|Avenue|Boulevard|Drive)$/, word => SHORTER[word]);
+// Squeeze a line that would otherwise run past its space (some names are long).
 const fit = (value, size, max) =>
   String(value).length * size * 0.55 > max ? ` textLength="${max}" lengthAdjust="spacingAndGlyphs"` : '';
 const label = (y, value, size, small) => text(113, y, value, size,
@@ -197,8 +212,8 @@ function goodFace(card, compact) {
   const body = frame(PAPER) + strip(card.sets);
   if (compact) return body + pool(113, 160, 86) + at(46, 93, 2.8, good(set)) + valueCoin(card.value, 156, 44, 32);
   return body + pool(113, 112, 84) + at(56, 52, 2.4, good(set)) + valueCoin(card.value) +
-    label(195, card.name, 24) +
-    label(213, `Set of ${SET[set].size}`, 13, true) +
+    label(190, card.name, 24) +
+    label(213, abbreviate(card.street), 22) +
     tags(set, 224, 42);
 }
 
@@ -228,7 +243,7 @@ function jokerFace(card, compact) {
   if (compact) return body + pool(113, 150, 86) + at(41, 66, 1.5, crate);
   return body + pool(113, 120, 80) + ring + at(77, 80, 0.75, crate) +
     label(228, card.name, 20) +
-    label(248, 'Any district', 14, true) +
+    label(248, 'Any set', 14, true) +
     label(265, 'No money value', 12, true);
 }
 
@@ -342,13 +357,16 @@ export function avatar(n) {
     circle(32, 30, 15, who.skin, 2) + eyes() + smile + who.top);
 }
 
-/* The home board: 400 x 400, corners 84, city spaces 116 x 84, colour band on the outer edge. */
+/* The home board: 400 x 400, corners 76, spaces 82.7 x 76 and 76 x 124, colour band on the outer edge. */
 const BOARD = '#F3E3BF', FELT = '#24506B';
+const CORNER = 76, END = 400 - CORNER, THIRD = (END - CORNER) / 3, HALF = (END - CORNER) / 2;
+const across = (i, y, set, side) => [set, +(CORNER + i * THIRD).toFixed(2), y, +THIRD.toFixed(2), CORNER, side];
+const down = (i, x, set, side) => [set, x, CORNER + i * HALF, CORNER, HALF, side];
 const SPACES = [ // set, x, y, w, h, side of the band
-  ['silk', 84, 0, 116, 84, 'top'], ['spice', 200, 0, 116, 84, 'top'],
-  ['tea', 316, 84, 84, 116, 'right'], ['books', 316, 200, 84, 116, 'right'],
-  ['lamps', 200, 316, 116, 84, 'bottom'], ['gems', 84, 316, 116, 84, 'bottom'],
-  ['clocks', 0, 200, 84, 116, 'left'], ['maps', 0, 84, 84, 116, 'left'],
+  across(0, 0, 'silk', 'top'), across(1, 0, 'planes', 'top'), across(2, 0, 'spice', 'top'),
+  down(0, END, 'tea', 'right'), down(1, END, 'books', 'right'),
+  across(2, END, 'lamps', 'bottom'), across(1, END, 'power', 'bottom'), across(0, END, 'gems', 'bottom'),
+  down(1, 0, 'clocks', 'left'), down(0, 0, 'maps', 'left'),
 ];
 const BAND = {
   top: (x, y, w) => [x, y, w, 14], bottom: (x, y, w, h) => [x, y + h - 14, w, 14],
@@ -357,17 +375,17 @@ const BAND = {
 export function boardArt() {
   const spaces = SPACES.map(([set, x, y, w, h, side]) => {
     const cx = x + w / 2 + (side === 'left' ? 7 : side === 'right' ? -7 : 0);
-    const top = y + (h - 62) / 2 + (side === 'top' ? 7 : side === 'bottom' ? -7 : 0);
+    const top = y + (h - 55) / 2 + (side === 'top' ? 7 : side === 'bottom' ? -7 : 0);
     return rect(x, y, w, h, 0, BOARD, 2.5) + rect(...BAND[side](x, y, w, h), 0, c(set), 2.5) +
-      at(cx - 21.6, top, 0.9, good(set)) + text(cx, top + 59, SET[set].name, 13);
+      at(cx - 20.4, top, 0.85, good(set)) + text(cx, top + 52, SET[set].name, 11.5, { extra: fit(SET[set].name, 11.5, 76) });
   }).join('');
-  const corner = (x, y, body) => rect(x, y, 84, 84, 0, PAPER, 2.5) + at(x, y, 1, body);
+  const corner = (x, y, body) => rect(x, y, CORNER, CORNER, 0, PAPER, 2.5) + at(x, y, +(CORNER / 84).toFixed(4), body);
   const coin = circle(42, 42, 25, GLINT, 3) + circle(42, 42, 18, 'none', 2) + text(42, 50, '\u25C6', 24);
   const house = shape('M20 42 42 20 64 42V64H20Z', GO) + rect(36, 48, 12, 16, 1, PAPER, 2.5);
   const key = circle(30, 42, 12, GLINT, 3) + circle(30, 42, 4, PAPER, 2) + shape('M42 38H68V52H62V46H56V50H50V46H42Z', GLINT, 3);
   const deed = rect(26, 16, 32, 50, 4, PAPER, 3) + rect(26, 16, 32, 13, 3, GO, 3) + line('M33 40H51M33 48H51M33 56H45', 2.5);
-  return svg('0 0 400 400', rect(84, 84, 232, 232, 0, FELT, 3) + spaces + corner(0, 0, coin) + corner(316, 0, house) +
-    corner(316, 316, key) + corner(0, 316, deed) + rect(1.5, 1.5, 397, 397, 6, 'none', 3), ' aria-hidden="true"');
+  return svg('0 0 400 400', rect(CORNER, CORNER, END - CORNER, END - CORNER, 0, FELT, 3) + spaces + corner(0, 0, coin) + corner(END, 0, house) +
+    corner(END, END, key) + corner(0, END, deed) + rect(1.5, 1.5, 397, 397, 6, 'none', 3), ' aria-hidden="true"');
 }
 
 /* The wordmark: three small deeds over the title. */

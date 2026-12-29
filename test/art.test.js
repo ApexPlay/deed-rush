@@ -35,8 +35,8 @@ function wellFormed(source, what) {
 const ICONS = ['glint', 'play', 'complete', 'boost', 'luxury', 'block', 'flip', 'menu', 'sound', 'mute', 'copy', 'wifi'];
 
 test('every card face, full and compact, is well-formed', () => {
-  assert.equal(CARDS.length, 112);
-  for (let id = 0; id < 112; id++) {
+  assert.equal(CARDS.length, 123);
+  for (let id = 0; id < 123; id++) {
     for (const compact of [false, true]) {
       const art = cardFace(id, { compact });
       wellFormed(art, `card ${id} compact=${compact}`);

@@ -4,9 +4,9 @@ import { cardFace, cardBack } from './art.js';
 import { play } from './audio.js';
 
 const who = (view, seat) => view.seats[seat]?.name ?? 'Someone';
-const cardName = id => CARDS[id]?.name ?? 'a card';
+const cardName = id => CARDS[id]?.full ?? 'a card';
 const district = key => SET[key]?.name ?? '';
-const list = ids => ids.map(cardName).join(', ');
+const list = ids => ids.map(cardName).join('; '); // deed names hold a comma
 
 export function describe(ev, view) {
   const n = s => who(view, s);
@@ -14,8 +14,8 @@ export function describe(ev, view) {
     case 'start': return `${n(ev.first)} starts.`;
     case 'turn': return `${n(ev.seat)}'s turn.`;
     case 'draw': return `${n(ev.seat)} draws ${ev.n} card${ev.n === 1 ? '' : 's'}.`;
-    case 'good': return cardName(ev.card) === district(ev.as)
-      ? `${n(ev.seat)} lays a ${district(ev.as)} deed.`
+    case 'good': return CARDS[ev.card]?.type === 'good'
+      ? `${n(ev.seat)} lays ${cardName(ev.card)}.`
       : `${n(ev.seat)} lays ${cardName(ev.card)} in ${district(ev.as)}.`;
     case 'purse': return `${n(ev.seat)} banks ${CARDS[ev.card].value}◆.`;
     case 'move': return `${n(ev.seat)} moves ${cardName(ev.card)} to ${district(ev.as)}.`;

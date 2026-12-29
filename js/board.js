@@ -80,7 +80,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     const turn = view.turn === view.you ? 'Your turn' : `${name(view.turn)}'s turn`;
     bar.replaceChildren(
       h('button.iconbtn', { 'aria-label': 'Menu', onclick: menu }, art(icon('menu'))),
-      view.phase === 'over' ? null : art(avatar(view.turn), 'avatar'),
+      view.phase === 'over' ? '' : art(avatar(view.turn), 'avatar'),
       h('b.turn', null, view.phase === 'over' ? 'Game over' : turn),
       h('span.clock'),
       h('span.plays', { role: 'img', 'aria-label': `Plays left ${view.plays} of 3` }, 'Plays ', [1, 2, 3].map(n => h('i', { class: n <= view.plays ? 'on' : '' }))),
@@ -194,9 +194,9 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
           onclick: () => (glow ? choose('set', key) : setSheet(s, key)),
         },
         art(setIcon(key), 'seticon'),
-        h('span.setname', null, SET[key].name),
+        h('span.setname', null, h('span.long', null, SET[key].name), h('span.short', null, SET[key].short)),
         info.complete ? h('span.count.ok', null, art(icon('complete')), `${info.count}/${info.size}`) : h('span.count', null, `${info.count}/${info.size}`),
-        onlyOpen ? h('span.needs', null, 'Needs a deed') : h('span.rent', null, `Rent ${info.fee}◆`),
+        onlyOpen ? h('span.needs', null, 'Needs a deed') : h('span.rent', null, h('span.word', null, 'Rent '), `${info.fee}◆`),
         info.boost || info.luxury ? h('span.ups', null,
           info.boost ? art(icon('boost')) : null, info.luxury ? art(icon('luxury')) : null) : null,
         h('span.minis', null, shelfCards(shelf).map(id => cardEl(id, { compact: true })))),
@@ -227,6 +227,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     return h('div.block', { style: `--set:${SET[key].colour}` },
       h('h3', null, art(setIcon(key)), `${SET[key].name} ${info.count}/${info.size}`, info.complete ? ' · Complete' : ''),
       h('p', null, `Rent now ${info.fee}◆. By cards: ${SET[key].fees.join(', ')}◆.`),
+      h('p.streets', null, view.shelves[s][key].cards.map(id => CARDS[id].street || CARDS[id].name).join(', ')),
       h('div.cards', null, ids.map(id => cardEl(id))));
   }
   const setSheet = (s, key) => openSheet(SET[key].name, setBlock(s, key));
@@ -276,9 +277,10 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
       else why = 'This card has no use right now.';
     } else if (c.type === 'trick' && !tricks.length) {
       why = c.key === 'double' ? 'Double Rent is added when you use a rent card.'
-        : c.key === 'block' ? 'Veto! is offered when an action is aimed at you.' : 'It has no legal target now.';
+        : c.key === 'block' ? 'Veto! is offered when an action is aimed at you.'
+        : c.key === 'boost' || c.key === 'luxury' ? 'You need a complete city set first.' : 'It has no legal target now.';
     }
-    closeCardSheet = openSheet(c.name, h('div.cardsheet', null,
+    closeCardSheet = openSheet(c.full, h('div.cardsheet', null,
       cardEl(id, { cls: 'large' }),
       h('p', null, c.text || (c.sets.length ? c.sets.map(k => SET[k].name).join(' or ') : `${c.value}◆`)),
       why ? h('p.why', null, why) : null,
@@ -312,8 +314,8 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     const rivalsList = view.seats.map((_, s) => s).filter(s => s !== view.you);
     const fee = () => shelfInfo(view, view.you, a.set).fee * 2 ** (a.double?.length || 0);
     switch (c.key) {
-      case 'pinch': return `Claim ${CARDS[a.take].name} from ${name(a.target)}${a.as ? ` into ${SET[a.as].name}` : ''}`;
-      case 'swap': return `Give ${CARDS[a.give].name}, get ${CARDS[a.take].name} from ${name(a.target)}${a.as ? ` into ${SET[a.as].name}` : ''}`;
+      case 'pinch': return `Claim ${CARDS[a.take].full} from ${name(a.target)}${a.as ? ` into ${SET[a.as].name}` : ''}`;
+      case 'swap': return `Give ${CARDS[a.give].full}, get ${CARDS[a.take].full} from ${name(a.target)}${a.as ? ` into ${SET[a.as].name}` : ''}`;
       case 'haul': return `Take over ${name(a.target)}'s ${SET[a.set].name}`;
       case 'bill': return `${name(a.target)} pays ${fee()}◆`;
       case 'billall': return `Every rival pays ${fee()}◆`;
@@ -326,7 +328,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
 
   const ASK = {
     target: 'Tap a rival.', take: 'Tap the deed you want.', give: 'Tap the deed you give.',
-    as: 'Which district does it join?', set: 'Tap a set.', double: 'Add Double Rent?',
+    as: 'Which set does it join?', set: 'Tap a set.', double: 'Add Double Rent?',
   };
 
   function pickPanel() {
@@ -364,8 +366,8 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     const lead = p.blocks ? `${name(p.by)} vetoed your Veto! ` : '';
     const by = mineSide ? 'You' : name(p.by);
     const what = {
-      pinch: () => `wants to claim your ${CARDS[p.take].name}.`,
-      swap: () => `wants to trade their ${CARDS[p.give].name} for your ${CARDS[p.take].name}.`,
+      pinch: () => `wants to claim your ${CARDS[p.take].full}.`,
+      swap: () => `wants to trade their ${CARDS[p.give].full} for your ${CARDS[p.take].full}.`,
       haul: () => `wants to take over your ${SET[p.set].name}.`,
       bill: () => `charges you ${p.due}◆ rent for ${SET[p.set].name}.`,
       billall: () => `charges everyone rent for ${SET[p.set].name}. You owe ${p.due}◆.`,
@@ -384,7 +386,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     const check = checkPayment(view, [...chosen]);
     const all = total(payable) <= check.due;
     const item = id => cardEl(id, {
-      compact: true, cls: 'pickable' + (chosen.has(id) ? ' chosen' : ''), label: `${CARDS[id].name}, ${CARDS[id].value}◆${chosen.has(id) ? ', selected' : ''}`,
+      compact: true, cls: 'pickable' + (chosen.has(id) ? ' chosen' : ''), label: `${CARDS[id].full}, ${CARDS[id].value}◆${chosen.has(id) ? ', selected' : ''}`,
       onclick: () => {
         if (chosen.has(id)) chosen.delete(id); else chosen.add(id);
         play('tap');
@@ -423,7 +425,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
 
   function placePanel() {
     const id = view.placing[0].card;
-    return [`Where does ${CARDS[id].name} go?`, [h('div.story', null, cardEl(id, { compact: true })),
+    return [`Where does ${CARDS[id].full} go?`, [h('div.story', null, cardEl(id, { compact: true })),
       h('div.options', null, legal.filter(a => a.t === 'place').map(a =>
         h('button.btn.setbtn', { onclick: () => send(a), style: `--set:${SET[a.as].colour}` }, art(setIcon(a.as)), SET[a.as].name)))]];
   }
@@ -501,7 +503,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     if (!dbg) return;
     const info = dbg.info();
     const open = debugBox.querySelector('details')?.open;
-    const cardSel = h('select', { 'aria-label': 'Card to give' }, CARDS.map(c => h('option', { value: c.id }, `${c.id} ${c.name}`)));
+    const cardSel = h('select', { 'aria-label': 'Card to give' }, CARDS.map(c => h('option', { value: c.id }, `${c.id} ${c.full}`)));
     const seatSel = h('select', { 'aria-label': 'Seat' }, view.seats.map((s, i) => h('option', { value: i }, s.name)));
     const audit = info.audit;
     debugBox.replaceChildren(h('details', { open },
@@ -509,7 +511,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
       h('p', null, `Deck ${info.deck.length}, discard ${info.discard.length}, hands ${info.handCounts.join(' / ')}`),
       h('p', null, `Audit ${audit.ok ? 'ok' : 'FAILED'} (${audit.total}); missing ${audit.missing.join(',') || 'none'}; repeated ${audit.repeated.join(',') || 'none'}`),
       h('p', null, `Seed ${info.seed}, phase ${info.phase}, seq ${info.seq}`),
-      h('p', null, `Next: ${info.deck.slice(0, 5).map(id => `${id} ${CARDS[id].name}`).join(', ')}`),
+      h('p', null, `Next: ${info.deck.slice(0, 5).map(id => `${id} ${CARDS[id].full}`).join(', ')}`),
       h('div.row', null, cardSel, seatSel, h('button.btn.small', {
         onclick: () => {
           const res = dbg.give(Number(seatSel.value), Number(cardSel.value));

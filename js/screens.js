@@ -1,5 +1,5 @@
 // Home, setup, friends, lobby, help, settings and end screens, plus the small DOM helpers the table shares.
-import { GAME, SETS, SET, CARDS } from './cards.js';
+import { GAME, SETS, SET, PLACES, CARDS } from './cards.js';
 import { shelfInfo } from './rules.js';
 import { cardFace, setIcon, icon, avatar, boardArt, logo } from './art.js';
 import { cleanCode } from './net.js';
@@ -27,7 +27,7 @@ export const art = (svg, cls = 'ico') => h('span.' + cls, { html: svg, 'aria-hid
 
 export const cardLabel = id => {
   const c = CARDS[id];
-  return [c.name, c.value ? `${c.value}◆` : 'no value', c.text].filter(Boolean).join('. ');
+  return [c.full, c.value ? `${c.value}◆` : 'no value', c.text].filter(Boolean).join('. ');
 };
 
 // A card picture; a real button when it can be tapped.
@@ -272,7 +272,7 @@ function deckTable() {
   }
   return h('div.deck', null, [...groups.values()].map(({ c, n }) => {
     let detail = c.text || '';
-    if (c.type === 'good') detail = `${SET[c.key].size} to complete. Rent ${SET[c.key].fees.join(', ')}◆.`;
+    if (c.type === 'good') detail = `${SET[c.key].size} to complete. Rent ${SET[c.key].fees.join(', ')}◆. ${PLACES[c.key].join(', ')}.`;
     if (c.type === 'mixed') detail = c.sets.map(s => SET[s].name).join(' or ');
     return h('div.deckrow', null, cardEl(c.id, { compact: true }),
       h('div', null, h('b', null, `${c.name} × ${n}`), h('small', null, `${c.value}◆. ${detail}`)));
@@ -285,18 +285,18 @@ export function showHelp() {
   const trick = k => c => c.key === k;
   const ic = name => art(icon(name), 'bigico');
   openSheet('How to play', h('div.rules', null,
-    ruleCard('Goal', [ic('complete')], 'Be first to hold 3 complete sets. Each district is one set.'),
+    ruleCard('Goal', [ic('complete')], 'Hold 3 complete sets first. Each city is one set; so are Airports and Utilities.'),
     ruleCard('Your turn', [pic(type('good')), pic(type('coin')), pic(type('trick'))],
       'Draw 2 cards, or 5 if your hand is empty.',
       'Play up to 3 cards: lay a deed, bank a coin or action card, or use an action card.',
       'With more than 7 cards at the end, discard down to 7.'),
     ruleCard('Sets and wild deeds', [pic(type('mixed')), pic(type('joker'))],
-      'Split Deeds count as either of two districts, Open Deeds as any. Move them freely during your play step.',
+      'Split Deeds count as either of two sets, Open Deeds as any. Move them freely during your play step.',
       'Open Deeds alone never complete a set and earn no rent. They have no value.',
       'Extra cards on a full set belong to it.'),
     ruleCard('Upgrades', [ic('boost'), ic('luxury')],
       'One Market Boost, then one Luxury Upgrade, per complete set. They cannot be claimed or swapped, but can pay debts.',
-      'If the set stops being complete, its upgrades are discarded.'),
+      'If the set stops being complete, its upgrades are discarded. Airports and Utilities cannot be upgraded.'),
     ruleCard('Paying', [pic(trick('bill')), pic(trick('double'))],
       'Pay from your bank and table, never your hand. You choose the cards. No change is given, and you may not add a card you do not need.',
       'If all you have is not enough, it all goes. Two Double Rents make rent 4 times as large.'),
@@ -347,7 +347,7 @@ export function showEnd(view, { onAgain, onExit, canAgain = true }) {
   const cheer = view.you < 0 || who === view.you;
   const hero = who === null || who === undefined ? null : h('div.endhero', null,
     cheer ? h('span.confetti', { 'aria-hidden': 'true' }, Array.from({ length: 24 }, (_, i) =>
-      h('i', { style: `--i:${i};--d:${(i * 7) % 10};--set:${SET[SETS[i % 8]].colour}` }))) : null,
+      h('i', { style: `--i:${i};--d:${(i * 7) % 10};--set:${SET[SETS[i % SETS.length]].colour}` }))) : null,
     art(avatar(who), 'avatar'),
     h('div.wonsets', null, SETS.filter(key => shelfInfo(view, who, key).complete).map((key, i) =>
       h('span.wondeed', { style: `--i:${i};--set:${SET[key].colour}` }, art(setIcon(key)), h('div', null, SET[key].name)))));

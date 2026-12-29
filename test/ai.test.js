@@ -107,7 +107,7 @@ const ids = key => CARDS.filter(c => c.key === key).map(c => c.id);
 test('takes a win when one is there', () => {
   const [maps, gems, haul, tea] = ['maps', 'gems', 'haul', 'tea'].map(ids);
   for (const level of ['normal', 'tough']) {
-    const s = position({ hand: [haul[0], 43], mine: { maps: maps.slice(0, 2), tea: tea.slice(0, 3) }, theirs: { gems: gems.slice(0, 2) } });
+    const s = position({ hand: [haul[0], 54], mine: { maps: maps.slice(0, 2), tea: tea.slice(0, 3) }, theirs: { gems: gems.slice(0, 2) } });
     const a = choose(viewFor(s, 0), level, stream(1));
     assert.equal(a.t, 'trick');
     assert.equal(a.card, haul[0]);

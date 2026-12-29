@@ -53,19 +53,19 @@ const accept = { t: 'accept' };
 const block = card => ({ t: 'block', card });
 const pay = (...cards) => ({ t: 'pay', cards });
 
-test('the deck: 112 cards with fixed ids', () => {
-  assert.equal(CARDS.length, 112);
+test('the deck: 123 cards with fixed ids', () => {
+  assert.equal(CARDS.length, 123);
   CARDS.forEach((c, i) => assert.equal(c.id, i));
   assert.equal(card(5), CARDS[5]);
   const by = t => CARDS.filter(c => c.type === t).map(c => c.id);
-  assert.deepEqual([by('good').length, by('mixed').length, by('joker').length, by('coin').length, by('trick').length], [32, 8, 3, 25, 44]);
-  assert.deepEqual([by('good')[0], by('mixed')[0], by('joker')[0], by('coin')[0], by('trick')[0]], [0, 32, 40, 43, 68]);
-  assert.deepEqual(ids('boost'), [107, 108, 109]);
-  assert.deepEqual(ids('luxury'), [110, 111]);
-  assert.deepEqual(ids('restock'), [104, 105, 106]);
-  assert.deepEqual(VETO, [78, 79, 80, 81, 82]);
-  assert.deepEqual(coins(8), [67]);
-  assert.deepEqual(split('lamps', 'gems'), [39]);
+  assert.deepEqual([by('good').length, by('mixed').length, by('joker').length, by('coin').length, by('trick').length], [40, 11, 3, 25, 44]);
+  assert.deepEqual([by('good')[0], by('mixed')[0], by('joker')[0], by('coin')[0], by('trick')[0]], [0, 40, 51, 54, 79]);
+  assert.deepEqual(ids('boost'), [118, 119, 120]);
+  assert.deepEqual(ids('luxury'), [121, 122]);
+  assert.deepEqual(ids('restock'), [115, 116, 117]);
+  assert.deepEqual(VETO, [89, 90, 91, 92, 93]);
+  assert.deepEqual(coins(8), [78]);
+  assert.deepEqual(split('lamps', 'gems'), [47]);
   assert.equal(SET.clocks.fees.length, 4);
   assert.ok(GAME.id && GAME.title);
 });
@@ -76,8 +76,8 @@ test('new game: five cards each, deterministic, audited', () => {
   assert.deepEqual(a, newGame({ seats, seed: 42 }));
   assert.notDeepEqual(a.state.deck, newGame({ seats, seed: 43 }).state.deck);
   assert.deepEqual(a.state.hands.map(h => h.length), [5, 5, 5]);
-  assert.equal(a.state.deck.length, 97);
-  assert.deepEqual(audit(a.state), { ok: true, total: 112, missing: [], repeated: [] });
+  assert.equal(a.state.deck.length, 108);
+  assert.deepEqual(audit(a.state), { ok: true, total: 123, missing: [], repeated: [] });
   const bad = structuredClone(a.state);
   bad.deck[0] = bad.deck[1];
   assert.equal(audit(bad).ok, false);

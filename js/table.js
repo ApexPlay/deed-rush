@@ -15,7 +15,7 @@ function restore(saved) {
     data = JSON.parse(saved);
     const s = data.state;
     const n = s.seats.length;
-    const sound = data.v === 3 && s.v === 3 && n >= 2 && n <= 5 && s.hands.length === n && s.purses.length === n
+    const sound = data.v === 4 && s.v === 4 && n >= 2 && n <= 5 && s.hands.length === n && s.purses.length === n
       && s.shelves.length === n && Number.isInteger(s.seq) && Number.isInteger(s.rng)
       && ['draw', 'play', 'answer', 'place', 'discard', 'over'].includes(s.phase) && audit(s).ok;
     if (!sound) throw new Error('shape');
@@ -161,7 +161,7 @@ export function createTable({ seats, seed, saved, pace = 'normal', limits = null
       auto[seat] = Boolean(on);
       schedule();
     },
-    snapshot: () => JSON.stringify({ v: 3, seed: firstSeed, auto, state }),
+    snapshot: () => JSON.stringify({ v: 4, seed: firstSeed, auto, state }),
     destroy() {
       dead = true;
       stopTimer();

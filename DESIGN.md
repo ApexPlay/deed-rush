@@ -1,6 +1,6 @@
 # Deed Rush: design (revision 3)
 
-An original quick card game for 2 to 5 players. You are rival dealers in a night city, trading the deeds of its craft districts. Collect deeds in coloured sets, charge rent, foreclose, swap and take over, and complete 3 districts first.
+An original quick card game for 2 to 5 players. You are rival dealers in a night city, trading the deeds of its districts, airports and utilities. Collect deeds in coloured sets, charge rent, foreclose, swap and take over, and complete 3 sets first.
 
 It uses the familiar rhythm of set-collection card games (draw 2, play up to 3, hold 7, complete 3 sets). It is its own game: districts, colours, deck, card counts, rent numbers, card text and art are ours. Never use names, wording, deck tables, colours, layouts or art from any published card or board game, in the game, the code or the comments.
 
@@ -14,17 +14,17 @@ Section 11 lists the changes from revision 2. Section 12 lists the edge cases se
 |---|---|---|
 | ◆ | value | Unit of money ("5◆") |
 | Bank | purse | Your face-up money. Bank cards never return to your hand |
-| Set | shelf | Your deeds of one district. One set per district per player |
+| Set | shelf | Your deeds of one district, or Airports, or Utilities. One of each per player |
 | Complete | complete | A set holding at least its full size, with at least one card that is not an Open Deed |
 | Loose | | In a set that is not complete |
 | Play | plays | Using a card from your hand: up to 3 per turn |
 | Action card | trick | An effect card, rent cards included |
 
-## 2. Deck: 112 cards
+## 2. Deck: 123 cards
 
-Card ids are fixed integers 0 to 111 in exactly the order below. `newGame` runs `audit` and throws if the deck is wrong.
+Card ids are fixed integers 0 to 122 in exactly the order below. `newGame` runs `audit` and throws if the deck is wrong.
 
-**Deeds, type `good`, 32 (0-31)**
+**Deeds, type `good`, 40 (0-39)**
 
 | Key | District | Full size | Rent by cards held | Value | Copies | Ids |
 |---|---|---|---|---|---|---|
@@ -36,33 +36,48 @@ Card ids are fixed integers 0 to 111 in exactly the order below. `newGame` runs 
 | lamps | Philadelphia | 3 | 2, 4, 7 | 3 | 4 | 20-23 |
 | clocks | Chicago | 4 | 2, 4, 6, 9 | 4 | 5 | 24-28 |
 | gems | New York | 2 | 4, 8 | 5 | 3 | 29-31 |
+| planes | Airports | 4 | 1, 3, 5, 8 | 3 | 5 | 32-36 |
+| power | Utilities | 2 | 2, 5 | 2 | 3 | 37-39 |
 
-**Split Deeds, type `mixed`, 8 (32-39).** Count as either of two districts. maps/tea x1, value 1 (32); tea/spice x2, value 2 (33-34); silk/lamps x2, value 3 (35-36); books/clocks x2, value 4 (37-38); lamps/gems x1, value 4 (39).
+Every deed carries one place name (`PLACES` in `cards.js`, in id order), a label with no rule behind it:
 
-**Open Deeds, type `joker`, 3 (40-42).** Any district. Value 0: cannot be banked or used to pay.
+- San Diego: Harbor Drive, Garnet Avenue, Prospect Street
+- Seattle: Pike Street, Pine Street, Alki Avenue, Rainier Avenue
+- New Orleans: Bourbon Street, Royal Street, Canal Street, Frenchmen Street
+- Los Angeles: Sunset Boulevard, Hollywood Boulevard, Wilshire Boulevard, Mulholland Drive
+- Boston: Beacon Street, Newbury Street, Boylston Street, Tremont Street, Hanover Street
+- Philadelphia: Broad Street, South Street, Walnut Street, Elfreth's Alley
+- Chicago: Michigan Avenue, Wacker Drive, Lake Shore Drive, Halsted Street, Rush Street
+- New York: Broadway, Wall Street, Fifth Avenue
+- Airports: O'Hare, LaGuardia, Logan, Sea-Tac, LAX
+- Utilities: Electric Grid, City Water, Natural Gas
 
-**Coins, 25 (43-67).** 1◆ x8 (43-50), 2◆ x6 (51-56), 3◆ x5 (57-61), 4◆ x3 (62-64), 5◆ x2 (65-66), 8◆ x1 (67).
+**Split Deeds, type `mixed`, 11 (40-50).** Count as either of two sets. maps/tea x1, value 1 (40); tea/spice x2, value 2 (41-42); silk/lamps x2, value 3 (43-44); books/clocks x2, value 4 (45-46); lamps/gems x1, value 4 (47); clocks/planes x1, value 4 (48); maps/power x1, value 2 (49); planes/power x1, value 2 (50).
 
-**Action cards, type `trick`, 44 (68-111)**
+**Open Deeds, type `joker`, 3 (51-53).** Any set. Value 0: cannot be banked or used to pay.
+
+**Coins, 25 (54-78).** 1◆ x8 (54-61), 2◆ x6 (62-67), 3◆ x5 (68-72), 4◆ x3 (73-75), 5◆ x2 (76-77), 8◆ x1 (78).
+
+**Action cards, type `trick`, 44 (79-122)**
 
 | Key | Name | Value | Copies | Ids | Card text |
 |---|---|---|---|---|---|
-| pinch | Foreclosure | 3 | 4 | 68-71 | Claim one loose deed from a rival. |
-| swap | Asset Swap | 2 | 4 | 72-75 | Trade one of your loose deeds for one of a rival's. |
-| haul | Hostile Takeover | 5 | 2 | 76-77 | Take over a rival's complete set. |
-| block | Veto! | 3 | 5 | 78-82 | Not on my watch. Stop an action aimed at you. |
-| bill | Rent Notice | 1 | 8 | 83-90 | Choose one of your sets and one rival. They pay its rent. |
-| billall | Citywide Rent | 1 | 4 | 91-94 | Choose one of your sets. Every rival pays its rent. |
-| double | Double Rent | 1 | 3 | 95-97 | Add to a rent card: the rent is doubled. |
-| levy | Windfall | 2 | 3 | 98-100 | Each rival pays 1◆ per district they hold, up to 4◆. |
-| debt | Debt Claim | 3 | 3 | 101-103 | One rival pays 3◆, or 6◆ if they have a complete set. |
-| restock | Fresh Listings | 1 | 3 | 104-106 | Draw 3 cards. |
-| boost | Market Boost | 3 | 3 | 107-109 | Fix to your complete set: +2◆ rent. |
-| luxury | Luxury Upgrade | 4 | 2 | 110-111 | Fix over a Market Boost: +3◆ rent, and it absorbs one Hostile Takeover. |
+| pinch | Foreclosure | 3 | 4 | 79-82 | Claim one loose deed from a rival. |
+| swap | Asset Swap | 2 | 4 | 83-86 | Trade one of your loose deeds for one of a rival's. |
+| haul | Hostile Takeover | 5 | 2 | 87-88 | Take over a rival's complete set. |
+| block | Veto! | 3 | 5 | 89-93 | Not on my watch. Stop an action aimed at you. |
+| bill | Rent Notice | 1 | 8 | 94-101 | Choose one of your sets and one rival. They pay its rent. |
+| billall | Citywide Rent | 1 | 4 | 102-105 | Choose one of your sets. Every rival pays its rent. |
+| double | Double Rent | 1 | 3 | 106-108 | Add to a rent card: the rent is doubled. |
+| levy | Windfall | 2 | 3 | 109-111 | Each rival pays 1◆ per set they hold, up to 4◆. |
+| debt | Debt Claim | 3 | 3 | 112-114 | One rival pays 3◆, or 6◆ if they have a complete set. |
+| restock | Fresh Listings | 1 | 3 | 115-117 | Draw 3 cards. |
+| boost | Market Boost | 3 | 3 | 118-120 | Fix to your complete set: +2◆ rent. |
+| luxury | Luxury Upgrade | 4 | 2 | 121-122 | Fix over a Market Boost: +3◆ rent, and it absorbs one Hostile Takeover. |
 
 ## 3. Rules
 
-**Setup.** Shuffle, deal 5 each. The seed picks who starts; play goes in seat order. **Goal:** 3 complete sets, always of different districts since a player has one set per district.
+**Setup.** Shuffle, deal 5 each. The seed picks who starts; play goes in seat order. **Goal:** 3 complete sets, always different ones since a player has one of each.
 
 **Your turn**
 1. **Draw 2**, or 5 if your hand is empty.
@@ -80,7 +95,7 @@ Card ids are fixed integers 0 to 111 in exactly the order below. `newGame` runs 
 - A set taken by Hostile Takeover keeps its district; its wilds do not get a `place` step, but may be moved on the new owner's turn.
 
 **Upgrades**
-- One Market Boost and one Luxury Upgrade at most per set, Boost first. Both work on every district.
+- One Market Boost and one Luxury Upgrade at most per set, Boost first. Both work on every district. Airports and Utilities (`plain` in `SET`) cannot be upgraded.
 - They cannot be foreclosed, swapped or moved. They can be used to pay, at their value, and go to the receiver's bank.
 - If a set stops being complete for any reason, its remaining upgrades are discarded at once. If a Boost is paid away, the Luxury over it is discarded too.
 
@@ -109,13 +124,13 @@ Card ids are fixed integers 0 to 111 in exactly the order below. `newGame` runs 
 ## 4. Data contract (engine types, all plain JSON)
 
 ```js
-SetKey  = 'maps'|'tea'|'spice'|'silk'|'books'|'lamps'|'clocks'|'gems'
-Card    = { id, type:'good'|'mixed'|'joker'|'coin'|'trick', key, name, text, value, sets:SetKey[] }
+SetKey  = 'maps'|'tea'|'spice'|'silk'|'books'|'lamps'|'clocks'|'gems'|'planes'|'power'
+Card    = { id, type:'good'|'mixed'|'joker'|'coin'|'trick', key, name, street, full, text, value, sets:SetKey[] }
           // key: set key for good, 'mixed', 'joker', 'coin', or the trick key. sets: [] for coin and trick
-Shelf   = { cards:int[], boost:int|null, luxury:int|null }   // all eight set keys always present on every player
+Shelf   = { cards:int[], boost:int|null, luxury:int|null }   // all ten set keys always present on every player
 Seat    = { name:string, kind:'human'|'bot', level:'normal'|'tough'|null }
 
-State   = { v:3, seq, rng, seats:Seat[], hands:int[][], purses:int[][], shelves:Record<SetKey,Shelf>[],
+State   = { v:4, seq, rng, seats:Seat[], hands:int[][], purses:int[][], shelves:Record<SetKey,Shelf>[],
             deck:int[], discard:int[], turn, phase, plays, goal, idle,
             pending:Pending|null, placing:{seat,card}[], winner:int|null }  // plays: left this turn, 3 to 0
 phase   = 'draw'|'play'|'answer'|'place'|'discard'|'over'
@@ -126,7 +141,7 @@ Pending = { key, card, by, target, actor, blocks:int, due:int|null, queue:int[],
           // due: what this target owes, null when the action is not about money. queue: targets still to settle
           // double: ids of the Double Rents used, 0 to 2. pending stays set during 'place'
 
-View    = { v:3, seq, you, seats, hand:int[], handCounts:int[], purses, shelves, deckCount, discard:int[],
+View    = { v:4, seq, you, seats, hand:int[], handCounts:int[], purses, shelves, deckCount, discard:int[],
             turn, phase, plays, goal, pending, placing, winner,
             complete:int[], deadline:int|null, auto:boolean[] }
           // the only thing UI, AI and guests see. No deck, rng or other hands. discard is public, last is on top
@@ -217,7 +232,7 @@ The host maps a link to a seat by key and ignores any seat named in a message. `
 
 A classic property game on a wooden table: blue felt, a cream board, title deeds with a colour band, brass counters. Our own names, board, cards and artwork throughout. Flat inline SVG with a 3px ink outline.
 
-**Card design:** deed cards show the district's emblem, one large item, in a round pool of lamplight, with a patterned cloth strip down the left edge and the rent numbers as stitched tags at the bottom. No coloured title bar across the top. Tricks have a dark face with a torn-poster shape. Coins are one large punched token. The back is a repeating knot pattern.
+**Card design:** deed cards show the district's emblem, one large item, in a round pool of lamplight, with a patterned cloth strip down the left edge and the rent numbers as stitched tags at the bottom. No coloured title bar across the top. The district name has the deed's place name under it. Tricks have a dark face with a torn-poster shape. Coins are one large punched token. The back is a repeating knot pattern.
 
 | Token | Value | Use |
 |---|---|---|
@@ -232,19 +247,20 @@ A classic property game on a wooden table: blue felt, a cream board, title deeds
 | --ok / --danger | #2C6B4B / #A32A38 | complete / you owe (white text) |
 | maps, tea, spice, silk | #9AA9B2, #8DB255, #DE6B35, #CF7DBD | set colours |
 | books, lamps, clocks, gems | #8067AD, #F3C74F, #35A39B, #B9E3F5 | set colours |
+| planes, power | #5B8DEF, #9C6B45 | set colours |
 
-Every set also has its own icon and cloth pattern (contour lines, leaves, dots, waves, bars, glow rings, teeth, facets), so colour is never the only cue. Fonts: headings `"Trebuchet MS", "Gill Sans", sans-serif` bold; body `system-ui, sans-serif`; money uses tabular figures. Radius 12px, cards 10px. Spacing 4/8/12/16/24. Card ratio 5:7. Tap targets 44px or more. Motion: card moves 260 ms ease-out, set complete 500 ms lamp flare, takeover 700 ms sweep; `prefers-reduced-motion` turns moves into fades.
+Every set also has its own icon and cloth pattern (contour lines, leaves, dots, waves, bars, glow rings, teeth, facets, and one each for Airports and Utilities), so colour is never the only cue. Fonts: headings `"Trebuchet MS", "Gill Sans", sans-serif` bold; body `system-ui, sans-serif`; money uses tabular figures. Radius 12px, cards 10px. Spacing 4/8/12/16/24. Card ratio 5:7. Tap targets 44px or more. Motion: card moves 260 ms ease-out, set complete 500 ms lamp flare, takeover 700 ms sweep; `prefers-reduced-motion` turns moves into fades.
 
 Sounds: draw, place, coin, pinch, swap, haul, block, bill, debt, upgrade, complete, broken, turn, tick, win, lose, tap, error. Optional soft city murmur, off by default.
 
 ## 8. Screens
 
-**Home:** a square board of the eight cities; in its centre the title and one main button (Continue if a game is saved, else Play). Below: New game (if saved), Play with friends online, How to play, Settings. The main button never needs scrolling.
+**Home:** a square board of the ten sets; in its centre the title and one main button (Continue if a game is saved, else Play). Below: New game (if saved), Play with friends online, How to play, Settings. The main button never needs scrolling.
 **Setup:** players 2, 3 or 4; each other seat is Computer or Person on this device; difficulty Normal or Tough; names; Start. **Friends:** name, Create room, or code and Join. **Lobby:** large code, Copy link, seat list, Start.
 
-**Table: four corners round a round centre.** Every player has a corner. You are bottom-left and the others follow clockwise: two players face each other (you bottom-left, rival top-right); three fill bottom-left, top-left, top-right; four fill all corners; a fifth (online only) shares bottom-right, on phones as a full-width row below. In pass-and-play the player on turn is always bottom-left; the change happens behind the hand-over cover. The centre is a true circle with an eight-colour ring and wooden rim, holding the deck, the discard pile (tap to see it all, last on top) and, on laptops, whose turn it is; a dot on the ring points at the active corner, whose panel also has a gold border. Everything else is rectangular.
+**Table: four corners round a round centre.** Every player has a corner. You are bottom-left and the others follow clockwise: two players face each other (you bottom-left, rival top-right); three fill bottom-left, top-left, top-right; four fill all corners; a fifth (online only) shares bottom-right, on phones as a full-width row below. In pass-and-play the player on turn is always bottom-left; the change happens behind the hand-over cover. The centre is a true circle with a ten-colour ring and wooden rim, holding the deck, the discard pile (tap to see it all, last on top) and, on laptops, whose turn it is; a dot on the ring points at the active corner, whose panel also has a gold border. Everything else is rectangular.
 
-**Rival corner:** name, hand count, bank total, complete sets, eight small set pips with counts. Tap for full detail. **Your corner:** a plate with "You", complete sets and bank (tap to open). Your eight sets are in two rows of four, each with icon, count (with a tick when complete), name, rent (or "Needs a deed"), upgrades.
+**Rival corner:** name, hand count, bank total, complete sets, ten small set pips with counts (two rows of five on phones, one row from 600px). Tap for full detail. **Your corner:** a plate with "You", complete sets and bank (tap to open). Your ten sets are in two rows of five, each with icon, count (with a tick when complete), name, rent (or "Needs a deed"), upgrades. Under 600px the long names shorten (`short` in `SET`: Philly, N. Orleans, L.A.). From 1200px a tile reads name, then icon, rent and count, then cards.
 
 **390px portrait, top to bottom (no sideways page scroll):** bar (menu, whose turn, plays left as three coins, sound); the log line; the corners and centre; your sets, full width; prompt, End turn (large, glows at 0 plays); hand: large cards that sit side by side and overlap only when the hand is full, sideways scroll inside itself. Tap lifts a card and opens the action sheet: large card, text, its legal choices ("Add to Seattle", "Bank as 3◆", "Use").
 
@@ -297,8 +313,9 @@ Plain ES modules, relative imports, no build, no external requests except PeerJS
 // cards.js
 export const GAME       // {title:'Deed Rush', id:'deed-rush-v1'}  the only place either is written
 export const SETS       // SetKey[] in deck order
-export const SET        // Record<SetKey,{name,size,fees:int[],colour:'#hex'}>  colours as in section 7
-export const CARDS      // Card[112], CARDS[id].id === id
+export const SET        // Record<SetKey,{name,size,fees:int[],colour:'#hex',short,plain?}>  colours as in section 7
+export const PLACES     // Record<SetKey,string[]>  one per deed
+export const CARDS      // Card[123], CARDS[id].id === id
 export const card = id => CARDS[id]
 
 // rules.js  (never mutates its input; uses only state.rng for chance)
@@ -400,11 +417,11 @@ export function connect(opts)
    // -> {retry(), stop(delayMs)}
 ```
 
-`net.js` runs the host's game with `createTable({limits:{turn:90000,answer:30000}})` and `setAuto`. It keeps `GAME.id + '-room'` (role, code, host token, own key, seat keys and table snapshot). PeerJS loads only when playing online, by a script tag resolved from `import.meta.url`. Id prefix: `GAME.id + '-'`. Set `proto` to 3.
+`net.js` runs the host's game with `createTable({limits:{turn:90000,answer:30000}})` and `setAuto`. It keeps `GAME.id + '-room'` (role, code, host token, own key, seat keys and table snapshot). PeerJS loads only when playing online, by a script tag resolved from `import.meta.url`. Id prefix: `GAME.id + '-'`. Set `proto` to 4.
 
 ## 10. Tests and first integration
 
-**A:** deck counts, ids and total; each action card's effect; Veto chains of 1 to 5 for single and multi-target actions; payment too small, exact, over, needless card, nothing to pay with, paying with deeds and upgrades, Open Deed refused; place steps after a swap and a payment; wilds moving and breaking a set; Open Deeds alone not complete; upgrades on breaking and against Hostile Takeover; Double Rent alone refused, x2 and x4 with their plays; draw 2 or 5; no 4th play; hand limit; Hostile Takeover winning; win on another's turn; win midway through several targets; empty deck; views contain no other hand, deck or rng; 200 seeded bot games at mixed levels and sizes finish, keep all 112 cards exactly once after every action, and average under 40 turns per player (tune rent or card counts if not, and update this file).
+**A:** deck counts, ids and total; each action card's effect; Veto chains of 1 to 5 for single and multi-target actions; payment too small, exact, over, needless card, nothing to pay with, paying with deeds and upgrades, Open Deed refused; place steps after a swap and a payment; wilds moving and breaking a set; Open Deeds alone not complete; upgrades on breaking and against Hostile Takeover; Double Rent alone refused, x2 and x4 with their plays; draw 2 or 5; no 4th play; hand limit; Hostile Takeover winning; win on another's turn; win midway through several targets; empty deck; views contain no other hand, deck or rng; 200 seeded bot games at mixed levels and sizes finish, keep all 123 cards exactly once after every action, and average under 40 turns per player (tune rent or card counts if not, and update this file).
 **C:** in-memory room with 3 guests: join, full, bad messages, stale `seq`, drop and return with the same key, host resume, no message to a guest contains another hand. Art: every card id and icon returns well-formed SVG.
 **B:** one browser look at 390px and laptop: a full solo game, a two-person pass-and-play turn, console errors, sideways overflow.
 

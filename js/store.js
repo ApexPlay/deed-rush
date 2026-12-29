@@ -2,7 +2,9 @@
 import { GAME } from './cards.js';
 
 const SETTINGS = GAME.id + '-settings';
-const SOLO = GAME.id + '-solo';
+const SOLO = GAME.id + '-solo-2';
+// saves from the 112 card deck cannot be resumed
+try { localStorage.removeItem(GAME.id + '-solo'); } catch { /* blocked, or no storage */ }
 
 const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
 const write = (key, text) => { try { localStorage.setItem(key, text); } catch { /* blocked or full */ } };

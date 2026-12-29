@@ -132,7 +132,7 @@ test('debug shows the draw order and can hand out a card', () => {
   const table = createTable({ seats: humans, seed: 5, debug: true, clock: fakeClock() });
   const info = table.debug.info();
   assert.equal(info.seed, 5);
-  assert.equal(info.deck.length, 102);
+  assert.equal(info.deck.length, 113);
   assert.ok(info.audit.ok);
   const seat = turnOf(table);
   assert.equal(table.debug.give(seat, info.deck.at(-1)).ok, true);
