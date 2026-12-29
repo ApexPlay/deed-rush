@@ -250,6 +250,7 @@ body { background: none; }
 .set { background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-top: 9px solid var(--set); border-radius: 8px; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
 .set.empty { background: var(--empty); box-shadow: none; }
 .set.empty .setmain { opacity: 1; }
+.mine .set.empty:not(.pick) { opacity: .55; }
 .set.empty .seticon { opacity: .5; }
 .set.done { border-color: var(--ok); border-top-color: var(--set); box-shadow: 0 0 0 2px var(--glint); }
 .needs { color: var(--danger); }
@@ -401,4 +402,19 @@ body { background: none; }
   .set .minis { display: flex; flex-wrap: nowrap; justify-content: start; gap: 0; grid-area: min; min-width: 0; max-width: 100%; overflow: hidden; justify-self: stretch; }
   .set .minis .card { flex: none; }
   .set .minis .card + .card { margin-left: -20px; }
+}
+
+/* "Completes set!" on a choice button. */
+.badge { margin-left: 8px; padding: 1px 7px; border-radius: 99px; background: #ffd34d; color: #2b2113; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+/* Hand count on the tray header. */
+.handn { margin-left: 10px; padding: 1px 9px; border: 1px solid currentColor; border-radius: 99px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.handn.over { background: #c0392b; border-color: #c0392b; color: #fff; }
+/* The hand cannot be played yet: dimmed, no hover lift. Cards can still be opened. */
+.hand.wait .card { opacity: .6; filter: saturate(.55); }
+.hand.wait .card:hover, .hand.wait .card:focus-visible { transform: none; }
+/* Tall desktop: your tiles grow into the spare height under the board. */
+@media (min-width: 1200px) and (min-height: 900px) {
+  .mine .setmain { grid-template-rows: 22px 32px 68px; }
+  .mine .seticon svg { width: 30px; height: 30px; }
+  .mine .set .minis .card { width: 44px; }
 }

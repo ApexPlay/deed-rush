@@ -1,6 +1,6 @@
 // Original inline SVG for the night city: cards, set icons, patterns, dealers and the logo.
 // Every function returns a string. Patterns live in artDefs(), which the page inserts once.
-import { GAME, SETS, SET, CARDS } from './cards.js';
+import { GAME, SETS, SET, CARDS, PLACES } from './cards.js';
 
 const INK = '#2B1D14', INK_SOFT = '#6B5442', PAPER = '#FFFBF0', PALE = '#FFF4DC';
 const NIGHT = '#2E1A10', CLOTH = '#1B3E54', GO = '#F28C38', GLINT = '#E9B949', LAMP = '#FBE8AE';
@@ -207,12 +207,15 @@ function tags(set, y, h) {
 }
 const pool = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#art-pool)"/>`;
 
+const ACCENTS = ['#ffe08a', '#a8e6cf', '#ffc1cc', '#bcd4ff', '#e2c6ff'];
+
 function goodFace(card, compact) {
   const [set] = card.sets;
   const body = frame(PAPER) + strip(card.sets);
   if (compact) return body + pool(113, 160, 86) + at(46, 93, 2.8, good(set)) + valueCoin(card.value, 156, 44, 32);
   return body + pool(113, 112, 84) + at(56, 52, 2.4, good(set)) + valueCoin(card.value) +
     label(190, card.name, 24) +
+    rect(24, 198, 178, 21, 10, ACCENTS[PLACES[set].indexOf(card.street)] ?? PAPER, 0) +
     label(213, abbreviate(card.street), 22) +
     tags(set, 224, 42);
 }
@@ -274,6 +277,10 @@ function wrap(value, width) {
 // Plum face with a torn poster.
 const DUSK = '#3A2C52';
 const POSTER = 'M22 56 40 50 58 57 80 49 103 56 128 48 150 55 178 50 174 76 180 98 174 124 181 150 175 170 154 165 132 173 108 166 84 174 60 166 40 172 20 167 25 142 19 118 26 92Z';
+const RENT = { bill: '1 RIVAL PAYS', billall: 'ALL RIVALS PAY' };
+const rentBand = words => SETS.map((set, i) => rect(20 + i * (160 / SETS.length), 160, 160 / SETS.length + 0.5, 26, 0, c(set), 0)).join('') +
+  rect(36, 163, 128, 20, 10, PAPER, 2) + text(100, 178, words, 13);
+
 function trickFace(card, compact) {
   const emblem = EMBLEMS[card.key]();
   const poster = shape(POSTER, CLOTH, 3, PALE);
@@ -283,7 +290,7 @@ function trickFace(card, compact) {
   }
   return frame(DUSK, GLINT) + poster + at(52, 63, 1, emblem) +
     text(14, 36, card.name, 20, { fill: PAPER, anchor: 'start', extra: card.name.length > 11 ? ' textLength="126" lengthAdjust="spacingAndGlyphs"' : '' }) +
-    valueCoin(card.value, 170, 30, 19) +
+    valueCoin(card.value, 170, 30, 19) + (RENT[card.key] ? rentBand(RENT[card.key]) : '') +
     wrap(card.text, 22).map((row, i) => text(100, 201 + i * 19, row, 16, { fill: PALE, font: BODY, weight: 400 })).join('');
 }
 

@@ -107,6 +107,16 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     lastTick = left;
   }
 
+  const cards = n => `${n} card${n === 1 ? '' : 's'}`;
+
+  // Would this card turn an unfinished set of yours into a complete one?
+  function completes(set, add, remove) {
+    if (!set || view.you < 0 || shelfInfo(view, view.you, set).complete) return false;
+    const after = [...view.shelves[view.you][set].cards.filter(id => id !== remove && id !== add), add];
+    return after.length >= SET[set].size && after.some(id => CARDS[id].type !== 'joker');
+  }
+  const done = yes => (yes ? h('span.badge', null, 'Completes set!') : null);
+
   function miniSets(s) {
     return SETS.map(key => {
       const ids = shelfCards(view.shelves[s][key]);
@@ -129,13 +139,13 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
       return h('button.rival', {
         'data-a': `seat-${s}`,
         class: [`at-${corner(s)}`, n === 5 && corner(s).startsWith('br') ? 'crowd' : '', view.turn === s ? 'active' : '', glow ? 'pick' : '', targets.length && !glow ? 'dim' : ''].join(' '),
-        'aria-label': `${name(s)}: ${view.handCounts[s]} cards in hand, bank ${total(view.purses[s])}, ${view.complete[s]} complete sets. ${note}`,
+        'aria-label': `${name(s)}: ${view.handCounts[s]} cards in hand, bank ${total(view.purses[s])} from ${cards(view.purses[s].length)}, ${view.complete[s]} complete sets. ${note}`,
         onclick: () => (glow ? choose('target', s) : detail(s)),
       },
       h('span.who', null, art(avatar(s), 'avatar'), h('b', null, name(s)), note ? h('small.note', null, note) : null, view.turn === s && view.phase !== 'over' ? h('span.now', null, 'Turn') : null),
       h('span.stats', null,
         h('span', null, `Hand ${view.handCounts[s]}`),
-        h('span.money', { 'data-a': `bank-${s}` }, `${total(view.purses[s])}◆`),
+        h('span.money', { 'data-a': `bank-${s}`, title: `${cards(view.purses[s].length)} in bank` }, `${total(view.purses[s])}◆`),
         h('span', null, `Sets ${view.complete[s]}/3`)),
       h('span.pips', null, SETS.map(key => {
         const info = shelfInfo(view, s, key);
@@ -148,6 +158,21 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     }));
   }
 
+  // The bar already names whose turn it is, so on yours the middle says what is left to do.
+  function centreText() {
+    if (view.phase === 'over') return 'Game over';
+    if (view.turn !== view.you) return `${name(view.turn)}'s turn`;
+    if (view.phase === 'draw') return 'Draw first';
+    return `${view.plays} play${view.plays === 1 ? '' : 's'} left`;
+  }
+
+  function awaiting() {
+    const w = whoActs(view);
+    const whom = w === view.you ? 'you' : name(w);
+    if (view.phase !== 'draw') return `Waiting for ${whom} to play`;
+    return `Waiting for ${whom} to draw ${(w === view.you ? view.hand.length : view.handCounts[w]) ? 2 : 5} cards`;
+  }
+
   function renderMiddle() {
     const drawable = legal.some(a => a.t === 'draw');
     const top = view.discard[view.discard.length - 1];
@@ -157,12 +182,14 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
         onclick: () => { if (drawable) send({ t: 'draw' }); },
       }, h('span.card', { html: cardBack() }), h('b', null, view.deckCount)),
       h('div.centre', { 'aria-hidden': 'true' }, art(avatar(view.turn), 'avatar'),
-        h('span', null, view.phase === 'over' ? 'Game over' : view.turn === view.you ? 'Your turn' : `${name(view.turn)}'s turn`)),
+        h('span', null, centreText())),
       h('button.pile', {
         'data-a': 'discard', 'aria-label': `Discard pile, ${view.discard.length} cards`, onclick: discardList,
       }, top === undefined ? h('span.card.none') : cardEl(top, { compact: true }), h('b', null, view.discard.length)));
     middle.dataset.turn = view.phase === 'over' ? '' : corner(view.turn);
-    const last = log[log.length - 1] || 'The log starts here.';
+    let last = log[log.length - 1] || 'The log starts here.';
+    // A new turn says nothing the bar doesn't, so say what the table is waiting for.
+    if (/ (turn|starts?)\.$/.test(last) && view.phase !== 'over') last = awaiting();
     logLine.textContent = last;
     logLine.setAttribute('aria-label', `Latest: ${last} Open the full log`);
   }
@@ -178,7 +205,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
         h('span.who', null, art(avatar(s), 'avatar'), h('b', null, view.you < 0 ? `${name(s)}'s table` : 'You')),
         h('p.goal', null, h('span', null, 'Sets '), h('b', null, `${view.complete[s]}/3`)),
         h('button.bank', { 'data-a': `bank-${s}`, onclick: () => bankSheet(s) },
-          h('b', null, `Bank ${total(view.purses[s])}◆`), h('span', null, ` ${view.purses[s].length} cards`))),
+          h('b', null, `Bank ${total(view.purses[s])}◆`), h('span', null, ` ${cards(view.purses[s].length)}`))),
       h('div.sets', null, SETS.map(key => {
         const info = shelfInfo(view, s, key);
         const shelf = view.shelves[s][key];
@@ -231,14 +258,14 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
       h('div.cards', null, ids.map(id => cardEl(id))));
   }
   const setSheet = (s, key) => openSheet(SET[key].name, setBlock(s, key));
-  const bankSheet = s => openSheet(`${name(s)}: bank ${total(view.purses[s])}◆`,
+  const bankSheet = s => openSheet(`${name(s)}: bank ${total(view.purses[s])}◆, ${cards(view.purses[s].length)}`,
     view.purses[s].length ? h('div.cards', null, view.purses[s].map(id => cardEl(id))) : h('p', null, 'The bank is empty.'));
   function detail(s) {
     const keys = SETS.filter(key => view.shelves[s][key].cards.length);
     openSheet(name(s), h('div', null,
       h('p', null, `${view.handCounts[s]} cards in hand. ${view.complete[s]} complete sets.`),
       keys.map(key => setBlock(s, key)),
-      h('h3', null, `Bank ${total(view.purses[s])}◆`),
+      h('h3', null, `Bank ${total(view.purses[s])}◆, ${cards(view.purses[s].length)}`),
       h('div.cards', null, view.purses[s].map(id => cardEl(id, { compact: true })))), { cls: 'wide' });
   }
 
@@ -248,7 +275,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
       const to = legal.filter(a => a.t === 'move' && a.card === id);
       if (!to.length) return null;
       return h('div.flipline', null, cardEl(id, { compact: true }),
-        h('div.choices', null, to.map(a => h('button.btn', { onclick: () => send(a) }, `Move to ${SET[a.as].name}`))));
+        h('div.choices', null, to.map(a => h('button.btn', { onclick: () => send(a) }, `Move to ${SET[a.as].name}`, done(completes(a.as, id))))));
     })), { closeText: 'Cancel' });
   }
 
@@ -258,7 +285,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     const acts = legal.filter(a => a.card === id && (a.t === 'good' || a.t === 'purse'));
     const tricks = legal.filter(a => a.card === id && a.t === 'trick');
     const buttons = acts.map(a => h('button.btn', { class: a.t === 'good' ? 'go' : '', onclick: () => send(a) },
-      a.t === 'good' ? `Add to ${SET[a.as].name}` : `Bank as ${c.value}◆`));
+      a.t === 'good' ? `Add to ${SET[a.as].name}` : `Bank as ${c.value}◆`, done(a.t === 'good' && completes(a.as, id))));
     if (tricks.length) {
       buttons.unshift(h('button.btn.go', {
         onclick: () => {
@@ -272,7 +299,8 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     }
     let why = '';
     if (!buttons.length) {
-      if (!myDecision() || view.phase !== 'play') why = 'You cannot play cards right now.';
+      if (myDecision() && view.phase === 'draw') why = 'Draw your cards first.';
+      else if (!myDecision() || view.phase !== 'play') why = 'You cannot play cards right now.';
       else if (!view.plays) why = 'No plays left this turn.';
       else why = 'This card has no use right now.';
     } else if (c.type === 'trick' && !tricks.length) {
@@ -337,7 +365,8 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     const cardName = CARDS[pick.card].name;
     if (!f) {
       const action = candidates()[0];
-      return [`${outcome(action)}.`, [h('div.row', null, h('button.btn.go.primary', { onclick: () => send(action) }, 'Confirm'), cancel)]];
+      return [`${outcome(action)}.`, [h('div.row', null, h('button.btn.go.primary', { onclick: () => send(action) }, 'Confirm',
+        done(action.take !== undefined && completes(action.as ?? CARDS[action.take].sets[0], action.take, action.give))), cancel)]];
     }
     const values = [...new Set(candidates().map(a => fieldValue(a, f)))];
     const option = v => {
@@ -351,7 +380,8 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
       }
       const seat = f === 'set' && pick.picks.target !== undefined ? pick.picks.target : view.you;
       const fee = f === 'set' && seat === view.you ? ` · ${shelfInfo(view, seat, v).fee}◆` : '';
-      return h('button.btn.setbtn', { onclick: on, style: `--set:${SET[v].colour}` }, art(setIcon(v)), `${SET[v].name}${fee}`);
+      return h('button.btn.setbtn', { onclick: on, style: `--set:${SET[v].colour}` }, art(setIcon(v)), `${SET[v].name}${fee}`,
+        done(f === 'as' && completes(v, pick.picks.take, pick.picks.give)));
     };
     return [`${cardName}: ${ASK[f]}`, [h('div.options', null, values.map(option)), h('div.row', null, cancel)]];
   }
@@ -427,7 +457,7 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     const id = view.placing[0].card;
     return [`Where does ${CARDS[id].full} go?`, [h('div.story', null, cardEl(id, { compact: true })),
       h('div.options', null, legal.filter(a => a.t === 'place').map(a =>
-        h('button.btn.setbtn', { onclick: () => send(a), style: `--set:${SET[a.as].colour}` }, art(setIcon(a.as)), SET[a.as].name)))]];
+        h('button.btn.setbtn', { onclick: () => send(a), style: `--set:${SET[a.as].colour}` }, art(setIcon(a.as)), SET[a.as].name, done(completes(a.as, id)))))]];
   }
 
   function discardPanel() {
@@ -471,9 +501,12 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
       if (end) kids = [h('button.btn.go.end', { class: view.plays ? '' : 'glow', onclick: () => send(end) }, 'End turn')];
     }
     dock.classList.toggle('rise', mode === 'answer' || mode === 'place');
-    prompt.textContent = text;
     panel.replaceChildren(...kids.filter(Boolean));
     hand.hidden = !showHand || view.you < 0;
+    const n = view.hand.length;
+    prompt.replaceChildren(text, hand.hidden ? '' : h('span.handn', { class: n > 7 ? 'over' : '' }, `Your hand ${n}/7`));
+    // Faded while the cards can't be played: not your turn, or not drawn yet.
+    hand.classList.toggle('wait', view.phase !== 'over' && (!myDecision() || view.phase === 'draw'));
     const scroll = hand.scrollLeft;
     const need = mode === 'discard';
     hand.style.setProperty('--n', view.hand.length);
@@ -617,7 +650,9 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     }
     clearTimeout(autoTimer);
     for (const ev of msg.events) {
-      const line = describe(ev, msg.view);
+      // "You" only when one person reads this log: online, or a single human at this device.
+      const shared = !room && msg.view.seats.filter(s => s.kind === 'human').length > 1;
+      const line = describe(ev, msg.view, shared ? -1 : msg.view.you);
       if (line) log.push(line);
     }
     deadlineAt = msg.view.deadline === null || msg.view.deadline === undefined ? null : Date.now() + msg.view.deadline;

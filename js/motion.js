@@ -8,39 +8,43 @@ const cardName = id => CARDS[id]?.full ?? 'a card';
 const district = key => SET[key]?.name ?? '';
 const list = ids => ids.map(cardName).join('; '); // deed names hold a comma
 
-export function describe(ev, view) {
-  const n = s => who(view, s);
+// `me` is the one person reading this log, who is "You" in it; leave it out when the screen is shared.
+export function describe(ev, view, me = -1) {
+  const n = s => (s === me ? 'You' : who(view, s));
+  const o = s => (s === me ? 'you' : who(view, s));
+  const own = s => (s === me ? 'Your' : `${who(view, s)}'s`);
+  const v = (s, one, you) => `${n(s)} ${s === me ? you : one}`;
   switch (ev.e) {
-    case 'start': return `${n(ev.first)} starts.`;
-    case 'turn': return `${n(ev.seat)}'s turn.`;
-    case 'draw': return `${n(ev.seat)} draws ${ev.n} card${ev.n === 1 ? '' : 's'}.`;
+    case 'start': return `${v(ev.first, 'starts', 'start')}.`;
+    case 'turn': return `${own(ev.seat)} turn.`;
+    case 'draw': return `${v(ev.seat, 'draws', 'draw')} ${ev.n} card${ev.n === 1 ? '' : 's'}.`;
     case 'good': return CARDS[ev.card]?.type === 'good'
-      ? `${n(ev.seat)} lays ${cardName(ev.card)}.`
-      : `${n(ev.seat)} lays ${cardName(ev.card)} in ${district(ev.as)}.`;
-    case 'purse': return `${n(ev.seat)} banks ${CARDS[ev.card].value}◆.`;
-    case 'move': return `${n(ev.seat)} moves ${cardName(ev.card)} to ${district(ev.as)}.`;
+      ? `${v(ev.seat, 'lays', 'lay')} ${cardName(ev.card)}.`
+      : `${v(ev.seat, 'lays', 'lay')} ${cardName(ev.card)} in ${district(ev.as)}.`;
+    case 'purse': return `${v(ev.seat, 'banks', 'bank')} ${CARDS[ev.card].value}◆.`;
+    case 'move': return `${v(ev.seat, 'moves', 'move')} ${cardName(ev.card)} to ${district(ev.as)}.`;
     case 'trick': {
-      let text = `${n(ev.seat)} plays ${cardName(ev.card)}`;
+      let text = `${v(ev.seat, 'plays', 'play')} ${cardName(ev.card)}`;
       if (ev.set) text += ` for ${district(ev.set)}`;
-      if (ev.target !== null && ev.target !== undefined) text += ` on ${n(ev.target)}`;
+      if (ev.target !== null && ev.target !== undefined) text += ` on ${o(ev.target)}`;
       if (ev.double?.length) text += `, rent x${2 ** ev.double.length}`;
       return text + '.';
     }
-    case 'block': return `${n(ev.seat)} plays Veto!`;
-    case 'stopped': return `The action on ${n(ev.target)} is stopped.`;
+    case 'block': return `${v(ev.seat, 'plays', 'play')} Veto!`;
+    case 'stopped': return `The action on ${o(ev.target)} is stopped.`;
     case 'pay': return ev.cards.length
-      ? `${n(ev.from)} pays ${n(ev.to)} ${ev.cards.reduce((s, id) => s + CARDS[id].value, 0)}◆ (${list(ev.cards)}).`
-      : `${n(ev.from)} has nothing to pay ${n(ev.to)}.`;
-    case 'take': return `${n(ev.to)} claims ${cardName(ev.card)} from ${n(ev.from)}.`;
-    case 'swap': return `${n(ev.a)} and ${n(ev.b)} trade ${cardName(ev.cardA)} and ${cardName(ev.cardB)}.`;
-    case 'haul': return `${n(ev.to)} takes over ${district(ev.set)} from ${n(ev.from)}.`;
-    case 'upgrade': return `${n(ev.seat)} adds ${cardName(ev.card)} to ${district(ev.set)}.`;
-    case 'upgradelost': return `${n(ev.seat)} loses ${list(ev.cards)} on ${district(ev.set)}.`;
-    case 'complete': return `${n(ev.seat)} completes ${district(ev.set)}!`;
-    case 'broken': return `${n(ev.seat)}'s ${district(ev.set)} is broken.`;
-    case 'discard': return `${n(ev.seat)} discards ${ev.cards.length}.`;
+      ? `${v(ev.from, 'pays', 'pay')} ${o(ev.to)} ${ev.cards.reduce((s, id) => s + CARDS[id].value, 0)}◆ (${list(ev.cards)}).`
+      : `${v(ev.from, 'has', 'have')} nothing to pay ${o(ev.to)}.`;
+    case 'take': return `${v(ev.to, 'claims', 'claim')} ${cardName(ev.card)} from ${o(ev.from)}.`;
+    case 'swap': return `${n(ev.a)} and ${o(ev.b)} trade ${cardName(ev.cardA)} and ${cardName(ev.cardB)}.`;
+    case 'haul': return `${v(ev.to, 'takes', 'take')} over ${district(ev.set)} from ${o(ev.from)}.`;
+    case 'upgrade': return `${v(ev.seat, 'adds', 'add')} ${cardName(ev.card)} to ${district(ev.set)}.`;
+    case 'upgradelost': return `${v(ev.seat, 'loses', 'lose')} ${list(ev.cards)} on ${district(ev.set)}.`;
+    case 'complete': return `${v(ev.seat, 'completes', 'complete')} ${district(ev.set)}!`;
+    case 'broken': return `${own(ev.seat)} ${district(ev.set)} is broken.`;
+    case 'discard': return `${v(ev.seat, 'discards', 'discard')} ${ev.cards.length}.`;
     case 'shuffle': return 'The discard pile is shuffled into a new deck.';
-    case 'win': return `${n(ev.seat)} wins${ev.reason === 'stuck' ? ' as the game stalls' : ''}!`;
+    case 'win': return `${v(ev.seat, 'wins', 'win')}${ev.reason === 'stuck' ? ' as the game stalls' : ''}!`;
     default: return null;
   }
 }
