@@ -107,6 +107,10 @@ const btn = (label, onclick, cls = '') => h('button.btn' + cls, { onclick }, lab
 
 export function showHome() {
   const saved = loadSolo();
+  const ver = h('p.ver');
+  // package.json holds the one version number; the ApexPlay homepage reads it too.
+  fetch(new URL('../package.json', import.meta.url), { cache: 'no-cache' })
+    .then(r => r.json()).then(p => { ver.textContent = 'Version ' + p.version; }).catch(() => {});
   screen('home',
     h('h1.sr', null, GAME.title),
     h('div.loop', null,
@@ -119,7 +123,8 @@ export function showHome() {
       saved ? btn('New game', showSetup, '.full') : null,
       btn('Play with friends online', () => showFriends(), '.full'),
       btn('How to play', showHelp),
-      btn('Settings', showSettings)));
+      btn('Settings', showSettings)),
+    ver);
 }
 
 function segmented(label, options, value, onPick) {

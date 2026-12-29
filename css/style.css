@@ -219,6 +219,7 @@ body { background: none; }
 .token svg { position: absolute; left: 11%; top: 10%; width: 9%; height: 9%; }
 .homerow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .homerow .full { grid-column: 1 / -1; }
+.home .ver { margin: 0; min-height: 1.4em; text-align: center; font-size: 13px; opacity: .75; }
 @media (min-width: 700px) { .homerow { display: flex; justify-content: center; } }
 
 /* setup, friends, lobby: a cream board card on the wood */
