@@ -7,7 +7,7 @@ const SOLO = GAME.id + '-solo';
 const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
 const write = (key, text) => { try { localStorage.setItem(key, text); } catch { /* blocked or full */ } };
 
-const defaults = { name: '', level: 'normal', players: 3, fast: false, log: true, debug: false, sound: true, volume: 0.6, ambience: false };
+const defaults = { name: '', level: 'normal', players: 3, fast: false, debug: false, sound: true, volume: 0.6, ambience: false };
 
 function stored() {
   try {

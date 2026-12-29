@@ -41,20 +41,21 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
   const panel = h('div.panel');
   const hand = h('div.hand', { 'data-a': 'hand', 'aria-label': 'Your hand' });
   const dock = h('section.dock', null, prompt, panel, hand);
-  const logToggle = h('button.logtoggle', { onclick: () => { saveSettings({ log: !settings.log }); showLog(); } }, 'Log');
-  const logItems = h('ol');
-  const logCol = h('aside.logcol', { 'aria-label': 'Log' }, logToggle, logItems);
-  const showLog = () => { logCol.classList.toggle('shut', !settings.log); logToggle.setAttribute('aria-expanded', String(!!settings.log)); };
-  showLog();
+  const logLine = h('button.logline', { onclick: () => logList() });
   const debugBox = h('section.debug');
-  const table = h('div.table', null, bar, rivals, middle, mine, dock, debugBox);
+  const arena = h('div.arena', null, rivals, middle, mine);
+  const table = h('div.table', null, bar, logLine, arena, dock, debugBox);
   const cover = h('div.cover', { hidden: true });
   root.className = 'board';
-  root.replaceChildren(table, logCol, cover);
+  root.replaceChildren(table, cover);
 
   const name = s => view.seats[s]?.name ?? '';
   const me = () => (view.you >= 0 ? view.you : view.turn);
   const myDecision = () => view.you >= 0 && view.phase !== 'over' && whoActs(view) === view.you;
+
+  // Which corner of the table a seat sits in. You are bottom-left and play runs clockwise.
+  const CORNERS = { 2: ['bl', 'tr'], 3: ['bl', 'tl', 'tr'], 4: ['bl', 'tl', 'tr', 'br'], 5: ['bl', 'tl', 'tr', 'br', 'br2'] };
+  const corner = s => { const n = view.seats.length; return CORNERS[n][(s - me() + n) % n]; };
 
   function send(action) {
     if (busy) return;
@@ -120,23 +121,22 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
 
   function renderRivals() {
     const targets = options('target');
-    const list = view.seats.map((_, s) => s).filter(s => s !== me());
-    rivals.classList.toggle('one', list.length === 1);
+    const n = view.seats.length;
+    const list = view.seats.slice(1).map((_, i) => (me() + i + 1) % n);
     rivals.replaceChildren(...list.map(s => {
       const note = seatNote(s);
       const glow = targets.includes(s);
       return h('button.rival', {
         'data-a': `seat-${s}`,
-        class: [view.turn === s ? 'active' : '', glow ? 'pick' : '', targets.length && !glow ? 'dim' : ''].join(' '),
+        class: [`at-${corner(s)}`, n === 5 && corner(s).startsWith('br') ? 'crowd' : '', view.turn === s ? 'active' : '', glow ? 'pick' : '', targets.length && !glow ? 'dim' : ''].join(' '),
         'aria-label': `${name(s)}: ${view.handCounts[s]} cards in hand, bank ${total(view.purses[s])}, ${view.complete[s]} complete sets. ${note}`,
         onclick: () => (glow ? choose('target', s) : detail(s)),
       },
-      h('span.who', null, art(avatar(s), 'avatar'), h('b', null, name(s)), view.turn === s && view.phase !== 'over' ? h('span.now', null, 'Turn') : null),
+      h('span.who', null, art(avatar(s), 'avatar'), h('b', null, name(s)), note ? h('small.note', null, note) : null, view.turn === s && view.phase !== 'over' ? h('span.now', null, 'Turn') : null),
       h('span.stats', null,
         h('span', null, `Hand ${view.handCounts[s]}`),
         h('span.money', { 'data-a': `bank-${s}` }, `${total(view.purses[s])}◆`),
         h('span', null, `Sets ${view.complete[s]}/3`)),
-      note ? h('small', null, note) : null,
       h('span.pips', null, SETS.map(key => {
         const info = shelfInfo(view, s, key);
         return h('span.pip', {
@@ -160,9 +160,11 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
         h('span', null, view.phase === 'over' ? 'Game over' : view.turn === view.you ? 'Your turn' : `${name(view.turn)}'s turn`)),
       h('button.pile', {
         'data-a': 'discard', 'aria-label': `Discard pile, ${view.discard.length} cards`, onclick: discardList,
-      }, top === undefined ? h('span.card.none') : cardEl(top, { compact: true }), h('b', null, view.discard.length)),
-      h('button.logline', { onclick: logList, 'aria-label': 'Open the log' }, log[log.length - 1] || 'The log starts here.'));
-    logItems.replaceChildren(...[...log].reverse().slice(0, 12).map(t => h('li', null, t)));
+      }, top === undefined ? h('span.card.none') : cardEl(top, { compact: true }), h('b', null, view.discard.length)));
+    middle.dataset.turn = view.phase === 'over' ? '' : corner(view.turn);
+    const last = log[log.length - 1] || 'The log starts here.';
+    logLine.textContent = last;
+    logLine.setAttribute('aria-label', `Latest: ${last} Open the full log`);
   }
 
   /* ---------- your area ---------- */
@@ -171,9 +173,12 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     const s = me();
     const sets = options('set');
     const moves = legal.filter(a => a.t === 'move');
-    mine.setAttribute('data-a', `seat-${s}`);
     mine.replaceChildren(
-      ...(view.you < 0 ? [h('h2', null, `${name(s)}'s table`)] : []),
+      h('div.plate', { 'data-a': `seat-${s}` },
+        h('span.who', null, art(avatar(s), 'avatar'), h('b', null, view.you < 0 ? `${name(s)}'s table` : 'You')),
+        h('p.goal', null, h('span', null, 'Sets '), h('b', null, `${view.complete[s]}/3`)),
+        h('button.bank', { 'data-a': `bank-${s}`, onclick: () => bankSheet(s) },
+          h('b', null, `Bank ${total(view.purses[s])}◆`), h('span', null, ` ${view.purses[s].length} cards`))),
       h('div.sets', null, SETS.map(key => {
         const info = shelfInfo(view, s, key);
         const shelf = view.shelves[s][key];
@@ -190,17 +195,13 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
         },
         art(setIcon(key), 'seticon'),
         h('span.setname', null, SET[key].name),
-        info.complete ? h('span.count.ok', null, art(icon('complete')), 'Complete') : h('span.count', null, `${info.count}/${info.size}`),
-        h('span.rent', null, `Rent ${info.fee}◆`),
+        info.complete ? h('span.count.ok', null, art(icon('complete')), `${info.count}/${info.size}`) : h('span.count', null, `${info.count}/${info.size}`),
+        onlyOpen ? h('span.needs', null, 'Needs a deed') : h('span.rent', null, `Rent ${info.fee}◆`),
         info.boost || info.luxury ? h('span.ups', null,
           info.boost ? art(icon('boost')) : null, info.luxury ? art(icon('luxury')) : null) : null,
-        onlyOpen ? h('span.needs', null, 'Needs a deed') : null,
         h('span.minis', null, shelfCards(shelf).map(id => cardEl(id, { compact: true })))),
-        wild ? h('button.flip', { onclick: () => flipSheet(key) }, art(icon('flip')), 'Flip wild') : null);
-      })),
-      h('p.goal', null, h('span', null, 'Sets '), h('b', null, `${view.complete[s]}/3`)),
-      h('button.bank', { 'data-a': `bank-${s}`, onclick: () => bankSheet(s) },
-        h('b', null, `Bank ${total(view.purses[s])}◆`), h('span', null, ` ${view.purses[s].length} cards`)));
+        wild ? h('button.flip', { onclick: () => flipSheet(key) }, art(icon('flip')), h('span.sr', null, 'Flip wild')) : null);
+      })));
   }
 
   /* ---------- sheets ---------- */
@@ -525,7 +526,6 @@ export function mountBoard(root, session, { onExit, onAgain, room = null }) {
     const s = session.handover;
     const on = s !== null && s !== undefined;
     table.inert = on;
-    logCol.inert = on;
     if (!on) { cover.hidden = true; cover.replaceChildren(); return false; }
     closeSheets();
     pick = null;

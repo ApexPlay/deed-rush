@@ -242,15 +242,15 @@ Sounds: draw, place, coin, pinch, swap, haul, block, bill, debt, upgrade, comple
 **Home:** a square board of the eight cities; in its centre the title and one main button (Continue if a game is saved, else Play). Below: New game (if saved), Play with friends online, How to play, Settings. The main button never needs scrolling.
 **Setup:** players 2, 3 or 4; each other seat is Computer or Person on this device; difficulty Normal or Tough; names; Start. **Friends:** name, Create room, or code and Join. **Lobby:** large code, Copy link, seat list, Start.
 
-**Table, 390px portrait (top to bottom, no sideways page scroll)**
-1. Bar, 44px: menu, whose turn, plays left as three coins, sound.
-2. Rivals: one compact panel each: name, hand count, bank total, complete sets, eight small set pips with counts. Two per row (one rival: full width). Tap to open full detail.
-3. Middle strip: deck with count, discard pile (tap to see it all, last on top), the latest log line in small muted text (tap for the full log).
-4. Your area: eight sets in two rows of four, each with icon, "2/3" or a Complete mark, rent, upgrades. Below: bank total, tap to open.
-5. Prompt line and buttons: End turn, large; it glows at 0 plays.
-6. Hand: large cards that sit side by side and overlap only when the hand is full, sideways scroll inside itself. Tap lifts a card and opens the action sheet: large card, text, its legal choices ("Add to Seattle", "Bank as 3◆", "Use").
+**Table: four corners round a round centre.** Every player has a corner. You are bottom-left and the others follow clockwise: two players face each other (you bottom-left, rival top-right); three fill bottom-left, top-left, top-right; four fill all corners; a fifth (online only) shares bottom-right, on phones as a full-width row below. In pass-and-play the player on turn is always bottom-left; the change happens behind the hand-over cover. The centre is a true circle with an eight-colour ring and wooden rim, holding the deck, the discard pile (tap to see it all, last on top) and, on laptops, whose turn it is; a dot on the ring points at the active corner, whose panel also has a gold border. Everything else is rectangular.
 
-**Laptop, 1000px and up:** rivals across the top with real mini cards, middle row centred, your area below it, hand along the bottom, log in a quiet 184px right column (small muted text, no panel, the newest 12 lines) that folds to 52px. Hand cards are up to 150px wide (128px on short screens) so they read without hovering; the hand stays pinned to the bottom. Action cards are plum (#3A2C52) with a gold edge. Keys: 1-9 choose card, Enter confirm, E end turn, Esc cancel.
+**Rival corner:** name, hand count, bank total, complete sets, eight small set pips with counts. Tap for full detail. **Your corner:** a plate with "You", complete sets and bank (tap to open). Your eight sets are in two rows of four, each with icon, count (with a tick when complete), name, rent (or "Needs a deed"), upgrades.
+
+**390px portrait, top to bottom (no sideways page scroll):** bar (menu, whose turn, plays left as three coins, sound); the log line; the corners and centre; your sets, full width; prompt, End turn (large, glows at 0 plays); hand: large cards that sit side by side and overlap only when the hand is full, sideways scroll inside itself. Tap lifts a card and opens the action sheet: large card, text, its legal choices ("Add to Seattle", "Bank as 3◆", "Use").
+
+**Laptop, 1000px and up:** corner panels also show real mini cards; your plate and sets sit in the bottom-left corner; prompt and End turn share a row; the hand runs along the bottom, pinned there. Hand cards are up to 150px wide (128px on short screens) so they read without hovering. Action cards are plum (#3A2C52) with a gold edge. Keys: 1-9 choose card, Enter confirm, E end turn, Esc cancel.
+
+**Log:** only the newest entry, on one line (under the bar on phones, inside the bar on laptops), truncated. Tap it, or Log in the menu, for the full log. There is no log column.
 
 **Drawing:** tap the deck or the Draw 2 button.
 **Wild deeds:** a set holding one shows "Flip wild"; it lists the legal districts for each and sends `move`.
