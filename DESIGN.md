@@ -288,7 +288,7 @@ Plain ES modules, relative imports, no build, no external requests except PeerJS
 | js/audio.js | C | WebAudio |
 | js/net.js | C | Room protocol, no DOM |
 | js/peer.js | C | PeerJS links |
-| js/vendor/peerjs-1.5.5.min.js, js/vendor/LICENSE-peerjs.txt | C | Copied from `C:\Users\snka\spoils-chess\js\vendor` |
+| js/vendor/peerjs-1.5.5.min.js, js/vendor/LICENSE-peerjs.txt | C | Copied from the WizChess project |
 | test/net.test.js, test/art.test.js | C | Node tests |
 
 ### A
